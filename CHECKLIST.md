@@ -84,18 +84,18 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 
 ## Phase 4 — cadra-axum
 
-- [ ] `extract/query.rs`: `CadraQuery<R>` extractor (`FromRequestParts`)
-- [ ] `extract/path_id.rs`: `PublicIdPath<K>` extractor
-- [ ] `extract/query_id.rs`: `PublicIdQuery<K>` extractor
-- [ ] `response/error.rs`: `ApiError` + `IntoResponse` (stable shape: `{object: "error", code, message, details}`)
-- [ ] `response/json.rs`: `CadraJson<T>` envelope wrapper + `IntoResponse`
-- [ ] `prelude.rs`: convenience re-exports
+- [x] `extract/query.rs`: `CadraQuery<R>` extractor (`FromRequestParts`)
+- [x] `extract/path_id.rs`: `PublicIdPath<K>` extractor
+- [x] `extract/query_id.rs`: `PublicIdQuery<K>` extractor
+- [x] `response/error.rs`: `ApiError` + `IntoResponse`
+- [x] `response/json.rs`: `CadraJson<T>` envelope wrapper + `IntoResponse`
+- [x] `prelude.rs`: convenience re-exports
 - [ ] Integration tests with `tower::ServiceExt::oneshot`:
-  - [ ] Valid query → 200 + envelope
-  - [ ] Invalid filter field → 400 + error envelope
-  - [ ] Unsupported operator → 400
-  - [ ] Limit too large → 400
-  - [ ] Path public ID wrong kind → 404 (config) or 400 (configurable)
+  - [x] Valid query → 200 + envelope
+  - [x] Invalid filter field → 400 + error envelope
+  - [x] Unsupported operator → 400
+  - [x] Limit too large → 400
+  - [x] Path public ID wrong kind → 404
 
 ## Phase 5 — cadra-seaorm
 

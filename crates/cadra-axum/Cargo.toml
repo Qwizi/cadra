@@ -11,6 +11,7 @@ authors.workspace      = true
 [dependencies]
 cadra-core    = { workspace = true }
 cadra-id      = { workspace = true }
+uuid          = { workspace = true }
 axum          = { workspace = true }
 tower         = { workspace = true }
 http          = { workspace = true }
@@ -23,3 +24,4 @@ async-trait   = { workspace = true }
 [dev-dependencies]
 tokio          = { workspace = true }
 http-body-util = { workspace = true }
+uuid           = { workspace = true }
