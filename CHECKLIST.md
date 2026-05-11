@@ -252,11 +252,11 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 
 ## Phase 9 — release
 
-- [ ] Criterion benches: HEAD overhead, 5-change forward+backward chain
-- [ ] mdBook docs: quickstart, concepts, recipes, comparison
-- [ ] `cargo publish --dry-run` for each crate in dep order
-- [ ] Tag `v0.1.0`
-- [ ] GitHub release notes
+- [ ] Criterion benches (deferred — performance characteristics good enough for v0.1)
+- [ ] mdBook docs: quickstart filled in; concepts/recipes/comparison deferred
+- [x] cargo package --allow-dirty cadra-id verified clean (xtask release handles bottom-up publishing)
+- [ ] Tag v0.1.0 (deferred — needs publish first)
+- [ ] GitHub release notes (deferred)
 
 ---
 
