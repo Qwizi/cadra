@@ -18,7 +18,7 @@ axum    = ["dep:cadra-axum"]
 macros  = ["dep:cadra-macros"]
 openapi = ["dep:cadra-openapi"]
 seaorm  = ["dep:cadra-seaorm"]
-cadwyn  = ["dep:cadra-cadwyn"]
+versioning = ["dep:cadra-cadwyn"]
 
 [dependencies]
 cadra-id      = { workspace = true }

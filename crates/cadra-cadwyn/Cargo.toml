@@ -10,11 +10,13 @@ authors.workspace      = true
 
 [dependencies]
 cadra-core    = { workspace = true }
+cadra-axum    = { workspace = true }
 
 # axum stack (integration submodule)
 axum             = { workspace = true }
 tower            = { workspace = true }
 http             = { workspace = true }
+serde_urlencoded = { workspace = true }
 http-body        = { workspace = true }
 http-body-util   = { workspace = true }
 bytes            = { workspace = true }

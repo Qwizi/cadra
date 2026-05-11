@@ -28,17 +28,20 @@ pub mod seaorm {
     pub use cadra_seaorm::*;
 }
 
-#[cfg(feature = "cadwyn")]
-#[cfg_attr(docsrs, doc(cfg(feature = "cadwyn")))]
-pub mod cadwyn {
-    #[allow(unused_imports)]
+/// Optional API versioning (former Cadwyn) — gated behind the `versioning` feature.
+#[cfg(feature = "versioning")]
+#[cfg_attr(docsrs, doc(cfg(feature = "versioning")))]
+pub mod versioning {
     pub use cadra_cadwyn::*;
 }
 
 pub mod prelude {
     pub use cadra_core::{
-        ApiEnvelope, ApiPageEnvelope, ApiResource, CursorPageRequest, FilterExpr, FilterOp, QueryAst,
-        ResourceField, ResourceMetadata, ScalarValue, SortDir, SortExpr, ValidQueryAst,
+        ApiEnvelope, ApiPageEnvelope, ApiResource, CadraError, CursorPageRequest, FilterExpr, FilterOp,
+        QueryAst, ResourceField, ResourceMetadata, ScalarValue, SortDir, SortExpr, ValidQueryAst,
     };
     pub use cadra_id::{decode_expected, encode, PublicId, PublicIdError, ResourceKind};
+
+    #[cfg(feature = "axum")]
+    pub use cadra_axum::prelude::*;
 }

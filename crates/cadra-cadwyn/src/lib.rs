@@ -12,8 +12,11 @@
 #![deny(missing_docs)]
 #![warn(rust_2018_idioms)]
 
+pub mod bridge;
 pub mod core;
 pub mod integration;
+
+pub use bridge::CadraVersionedQuery;
 
 pub use crate::core::{
     change, CadwynError, HeaderResolver, MigrationError, PathResolver, QueryResolver, RequestMigration,

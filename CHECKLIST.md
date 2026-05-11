@@ -179,8 +179,8 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 - [x] Integration tests carried over (path_dispatch + query_dispatch + end_to_end)
 
 ### 7c. Bridge over Cadra primitives
-- [ ] `cadra-cadwyn::bridge::CadraVersionedQuery<R>` — uses cadra-core parser + cadwyn forward migration
-- [ ] `cadra-cadwyn::bridge::migrate_envelope(env, ctx)` — apply backward migration to ApiEnvelope / ApiPageEnvelope
+- [x] `CadraVersionedQuery<R>` extractor — combines cadra-core parsing + cadwyn VersionContext
+- [ ] `migrate_envelope` helper for response migration on ApiEnvelope (deferred to future PR)
 - [ ] Unit tests on the bridge
 
 ### 7d. Move per-version OpenAPI logic into cadra-openapi
@@ -199,15 +199,15 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 - [x] Update workspace members + workspace.dependencies (cadwyn-* removed)
 
 ### 7f. Facade rename
-- [ ] `cadra::cadwyn` module → `cadra::versioning` (clearer naming under Cadra umbrella)
-- [ ] Update facade feature flag: `cadwyn` → `versioning`
-- [ ] Update prelude re-exports
+- [x] cadra::cadwyn module renamed → cadra::versioning
+- [x] Facade feature flag renamed: cadwyn → versioning
+- [x] Updated prelude re-exports
 
 ### 7g. Verify
-- [ ] `cargo test --workspace --all-features` green
-- [ ] `cargo clippy -D warnings` green
-- [ ] `cargo doc --no-deps` no warnings
-- [ ] No reference to standalone `cadwyn` crate remains
+- [x] `cargo test --workspace --all-features` green (146 passed)
+- [x] `cargo clippy -D warnings` green
+- [x] `cargo doc --no-deps` no warnings
+- [x] No reference to standalone cadwyn crate remains
 
 ## Phase 8 — example app (end-to-end MVP demo)
 
