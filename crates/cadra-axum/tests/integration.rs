@@ -2,7 +2,7 @@
 
 use axum::body::Body;
 use axum::routing::get;
-use axum::Json;
+
 use cadra_axum::prelude::*;
 use cadra_core::{ApiPageEnvelope, ApiResource, FieldType, ResourceField, ResourceMetadata};
 use cadra_id::ResourceKind;
@@ -18,28 +18,46 @@ use uuid::Uuid;
 #[derive(Copy, Clone, Default, Eq, PartialEq, Debug)]
 struct UserKind;
 impl ResourceKind for UserKind {
-    fn prefix(&self) -> &'static str { "usr" }
-    fn object(&self) -> &'static str { "user" }
+    fn prefix(&self) -> &'static str {
+        "usr"
+    }
+    fn object(&self) -> &'static str {
+        "user"
+    }
 }
 
 static USER_FIELDS: &[ResourceField] = &[
     ResourceField {
-        name: "id", ty: FieldType::PublicId,
-        filterable: true, sortable: false, expandable: false, includable: false, relation: None,
+        name: "id",
+        ty: FieldType::PublicId,
+        filterable: true,
+        sortable: false,
+        expandable: false,
+        includable: false,
+        relation: None,
     },
     ResourceField {
-        name: "email", ty: FieldType::String,
-        filterable: true, sortable: true, expandable: false, includable: false, relation: None,
+        name: "email",
+        ty: FieldType::String,
+        filterable: true,
+        sortable: true,
+        expandable: false,
+        includable: false,
+        relation: None,
     },
     ResourceField {
-        name: "created_at", ty: FieldType::DateTime,
-        filterable: true, sortable: true, expandable: false, includable: false, relation: None,
+        name: "created_at",
+        ty: FieldType::DateTime,
+        filterable: true,
+        sortable: true,
+        expandable: false,
+        includable: false,
+        relation: None,
     },
 ];
 
-static USER_META: ResourceMetadata = ResourceMetadata {
-    name: "user", object: "user", prefix: "usr", id_field: "id", fields: USER_FIELDS,
-};
+static USER_META: ResourceMetadata =
+    ResourceMetadata { name: "user", object: "user", prefix: "usr", id_field: "id", fields: USER_FIELDS };
 
 #[derive(Serialize)]
 struct UserResource {
@@ -49,7 +67,9 @@ struct UserResource {
 impl ApiResource for UserResource {
     const OBJECT: &'static str = "user";
     const PREFIX: &'static str = "usr";
-    fn metadata() -> &'static ResourceMetadata { &USER_META }
+    fn metadata() -> &'static ResourceMetadata {
+        &USER_META
+    }
 }
 
 // --- Handlers --------------------------------------------------------------

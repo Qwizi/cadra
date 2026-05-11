@@ -48,39 +48,51 @@ impl ParamSpec {
 /// public-ID format string. Returns `(name, schema)` pairs.
 pub fn schema_specs(meta: &ResourceMetadata) -> Vec<(String, Value)> {
     vec![
-        ("PublicId".into(), json!({
-            "type": "string",
-            "pattern": "^[a-z]+_[0-9A-Za-z]{22}$",
-            "example": format!("{}_0000000000000000000000", meta.prefix),
-        })),
-        (format!("{}Envelope", capitalize(meta.object)), json!({
-            "type": "object",
-            "required": ["id", "object"],
-            "properties": {
-                "id":     {"$ref": "#/components/schemas/PublicId"},
-                "object": {"type": "string", "enum": [meta.object]},
-            },
-        })),
-        (format!("{}List", capitalize(meta.object)), json!({
-            "type": "object",
-            "required": ["object", "data", "has_more"],
-            "properties": {
-                "object":      {"type": "string", "enum": ["list"]},
-                "data":        {"type": "array", "items": {"$ref": format!("#/components/schemas/{}Envelope", capitalize(meta.object))}},
-                "has_more":    {"type": "boolean"},
-                "next_cursor": {"type": "string", "nullable": true},
-            },
-        })),
-        ("ApiError".into(), json!({
-            "type": "object",
-            "required": ["object", "code", "message"],
-            "properties": {
-                "object":  {"type": "string", "enum": ["error"]},
-                "code":    {"type": "string"},
-                "message": {"type": "string"},
-                "details": {"nullable": true},
-            },
-        })),
+        (
+            "PublicId".into(),
+            json!({
+                "type": "string",
+                "pattern": "^[a-z]+_[0-9A-Za-z]{22}$",
+                "example": format!("{}_0000000000000000000000", meta.prefix),
+            }),
+        ),
+        (
+            format!("{}Envelope", capitalize(meta.object)),
+            json!({
+                "type": "object",
+                "required": ["id", "object"],
+                "properties": {
+                    "id":     {"$ref": "#/components/schemas/PublicId"},
+                    "object": {"type": "string", "enum": [meta.object]},
+                },
+            }),
+        ),
+        (
+            format!("{}List", capitalize(meta.object)),
+            json!({
+                "type": "object",
+                "required": ["object", "data", "has_more"],
+                "properties": {
+                    "object":      {"type": "string", "enum": ["list"]},
+                    "data":        {"type": "array", "items": {"$ref": format!("#/components/schemas/{}Envelope", capitalize(meta.object))}},
+                    "has_more":    {"type": "boolean"},
+                    "next_cursor": {"type": "string", "nullable": true},
+                },
+            }),
+        ),
+        (
+            "ApiError".into(),
+            json!({
+                "type": "object",
+                "required": ["object", "code", "message"],
+                "properties": {
+                    "object":  {"type": "string", "enum": ["error"]},
+                    "code":    {"type": "string"},
+                    "message": {"type": "string"},
+                    "details": {"nullable": true},
+                },
+            }),
+        ),
     ]
 }
 

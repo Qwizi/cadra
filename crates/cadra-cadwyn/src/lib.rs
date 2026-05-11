@@ -1,15 +1,33 @@
-//! Cadwyn bridge — optional API versioning for Cadra.
+//! Cadwyn — Stripe-style API versioning, absorbed into Cadra.
 //!
-//! Depends on the sibling [`cadwyn`](https://github.com/Qwizi/cadwyn-rs) workspace.
-//! Real integration arrives after the cadra MVP lands; this file documents the design.
+//! Two submodules:
 //!
-//! ## Planned surface
+//! - [`core`]: framework-agnostic versioning runtime — `VersionBundle`, `VersionChange`,
+//!   `VersionResolver`, request/response migrations, side effects, declarative
+//!   `version_change!` macro.
+//! - [`integration`]: axum-specific layer/extractor/router built on `core`.
 //!
-//! - `CadraVersionedQuery<R>` — extractor combining `CadraQuery<R>` + `cadwyn::VersionContext`.
-//! - `apply_query_migrations(ctx, ast)` — runs cadwyn forward migrations over query params.
-//! - `migrate_envelope(env, ctx)` — runs cadwyn backward migrations over response envelopes.
-//! - `openapi::register_per_version(spec, bundle, metadatas)` — per-version OpenAPI deltas.
-//!
-//! Until then this crate compiles to nothing.
+//! End users typically import from [`prelude`] or directly from `integration::prelude`.
 
+#![deny(missing_docs)]
 #![warn(rust_2018_idioms)]
+
+pub mod core;
+pub mod integration;
+
+pub use crate::core::{
+    change, CadwynError, HeaderResolver, MigrationError, PathResolver, QueryResolver, RequestMigration,
+    ResolveError, ResponseMigration, Version, VersionBundle, VersionBundleBuilder, VersionChange,
+    VersionFallback, VersionId, VersionResolver,
+};
+
+pub use crate::integration::{CadwynConfig, CadwynLayer, CadwynRouter, CadwynService, VersionContext};
+
+/// Common re-exports for downstream users.
+pub mod prelude {
+    pub use crate::core::{
+        change, CadwynError, HeaderResolver, MigrationError, RequestMigration, ResponseMigration, Version,
+        VersionBundle, VersionChange, VersionId, VersionResolver,
+    };
+    pub use crate::integration::prelude::*;
+}

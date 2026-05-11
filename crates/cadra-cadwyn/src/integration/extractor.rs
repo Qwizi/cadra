@@ -1,11 +1,11 @@
 //! [`VersionContext`] — handler-side access to the resolved version and active side-effects.
 
+use crate::core::side_effect::AppliedSideEffects;
+use crate::core::{CadwynError, Version, VersionId};
 use axum::extract::FromRequestParts;
-use cadwyn_core::side_effect::AppliedSideEffects;
-use cadwyn_core::{CadwynError, Version, VersionId};
 use http::request::Parts;
 
-use crate::error::render;
+use super::error::render;
 
 /// Per-request handle to the resolved API version and the set of side-effect changes
 /// active for that version.

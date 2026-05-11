@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
+use crate::core::{HeaderResolver, Version, VersionBundle, VersionId, VersionResolver};
 use axum::routing::MethodRouter;
 use axum::Router;
-use cadwyn_core::{HeaderResolver, Version, VersionBundle, VersionId, VersionResolver};
 
-use crate::config::CadwynConfig;
-use crate::layer::CadwynLayer;
+use super::config::CadwynConfig;
+use super::layer::CadwynLayer;
 
 /// Builder for a version-aware axum router.
 ///
@@ -58,10 +58,10 @@ where
     }
 
     /// Finalize. Returns a plain `axum::Router` with [`CadwynLayer`] wrapping every handler
-    /// **post-routing**. Suitable for [`HeaderResolver`] and [`cadwyn_core::QueryResolver`]
+    /// **post-routing**. Suitable for [`HeaderResolver`] and [`crate::core::QueryResolver`]
     /// (neither modifies the URI path).
     ///
-    /// For [`cadwyn_core::PathResolver`] (which strips the `/v{date}` prefix), use
+    /// For [`crate::core::PathResolver`] (which strips the `/v{date}` prefix), use
     /// [`Self::into_service`] — that wraps the router *pre-routing* so axum's matcher sees
     /// the stripped path.
     pub fn build<R: VersionResolver<V>>(self, resolver: R) -> Router<S> {
@@ -70,7 +70,7 @@ where
     }
 
     /// Finalize into a Tower service with [`CadwynLayer`] applied **pre-routing**. Use this
-    /// when your resolver mutates the URI (e.g. [`cadwyn_core::PathResolver`]).
+    /// when your resolver mutates the URI (e.g. [`crate::core::PathResolver`]).
     ///
     /// To serve with `axum::serve`, wrap the result in a fallback router:
     ///
@@ -82,7 +82,7 @@ where
     pub fn into_service<R: VersionResolver<V>>(
         self,
         resolver: R,
-    ) -> crate::service::CadwynService<Router<S>, V, R> {
+    ) -> super::service::CadwynService<Router<S>, V, R> {
         use tower::Layer;
         let layer = CadwynLayer::with_resolver(self.bundle, resolver).with_config(self.config);
         layer.layer(self.inner)

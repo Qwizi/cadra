@@ -280,13 +280,21 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
- "cadra-axum",
+ "bytes",
  "cadra-core",
- "cadwyn",
- "cadwyn-axum",
- "cadwyn-core",
+ "chrono",
+ "futures-core",
+ "futures-util",
  "http",
+ "http-body",
+ "http-body-util",
+ "pin-project-lite",
+ "serde",
  "serde_json",
+ "thiserror",
+ "tower",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]
@@ -357,89 +365,6 @@ dependencies = [
  "thiserror",
  "tokio",
  "uuid",
-]
-
-[[package]]
-name = "cadwyn"
-version = "0.1.0"
-dependencies = [
- "cadwyn-axum",
- "cadwyn-core",
- "cadwyn-macros",
- "cadwyn-openapi-utoipa",
-]
-
-[[package]]
-name = "cadwyn-axum"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "bytes",
- "cadwyn-core",
- "cadwyn-test-utils",
- "chrono",
- "futures-core",
- "futures-util",
- "http",
- "http-body",
- "http-body-util",
- "pin-project-lite",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
- "tower",
- "tracing",
-]
-
-[[package]]
-name = "cadwyn-core"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "http",
- "serde",
- "serde_json",
- "thiserror",
- "tracing",
-]
-
-[[package]]
-name = "cadwyn-macros"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn",
- "trybuild",
-]
-
-[[package]]
-name = "cadwyn-openapi-utoipa"
-version = "0.1.0"
-dependencies = [
- "axum",
- "cadwyn-core",
- "chrono",
- "serde",
- "serde_json",
- "tracing",
- "utoipa",
-]
-
-[[package]]
-name = "cadwyn-test-utils"
-version = "0.1.0"
-dependencies = [
- "axum",
- "bytes",
- "cadwyn-axum",
- "cadwyn-core",
- "http",
- "http-body-util",
- "serde_json",
- "tower",
 ]
 
 [[package]]

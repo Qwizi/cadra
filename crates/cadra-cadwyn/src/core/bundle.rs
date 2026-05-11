@@ -10,9 +10,9 @@ use std::sync::Arc;
 
 use thiserror::Error;
 
-use crate::change::VersionChange;
-use crate::side_effect::AppliedSideEffects;
-use crate::version::{Version, VersionId};
+use super::side_effect::AppliedSideEffects;
+use super::version::{Version, VersionId};
+use super::VersionChange;
 
 /// Set of versions + ordered changes between them.
 ///
@@ -187,7 +187,7 @@ impl<V: VersionId> VersionBundleBuilder<V> {
 /// Convenience: wrap any concrete change as `Arc<dyn VersionChange>` for the builder.
 ///
 /// ```
-/// use cadwyn_core::{change, VersionChange};
+/// use cadra_cadwyn::{change, VersionChange};
 ///
 /// struct MyChange;
 /// impl VersionChange for MyChange {
@@ -201,8 +201,8 @@ pub fn change<C: VersionChange>(c: C) -> Arc<dyn VersionChange> {
 
 #[cfg(test)]
 mod tests {
+    use super::VersionChange;
     use super::*;
-    use crate::change::VersionChange;
     use chrono::NaiveDate;
 
     struct A;

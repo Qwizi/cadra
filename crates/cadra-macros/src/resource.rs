@@ -118,9 +118,8 @@ fn parse_struct_attrs(input: &DeriveInput) -> syn::Result<StructAttrs> {
     let object = object.ok_or_else(|| {
         syn::Error::new_spanned(input, "missing #[cadra(object = \"...\", prefix = \"...\")] on struct")
     })?;
-    let prefix = prefix.ok_or_else(|| {
-        syn::Error::new_spanned(input, "missing #[cadra(prefix = \"...\")] on struct")
-    })?;
+    let prefix = prefix
+        .ok_or_else(|| syn::Error::new_spanned(input, "missing #[cadra(prefix = \"...\")] on struct"))?;
     if prefix.contains('_') {
         return Err(syn::Error::new_spanned(input, "prefix must not contain '_'"));
     }

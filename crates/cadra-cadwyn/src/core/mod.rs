@@ -1,12 +1,9 @@
-//! Core types for `cadwyn-rs`: framework-agnostic version graph + migration plumbing.
-//!
-//! No `axum` dependency — used by `cadwyn-axum` and any future framework adapters.
+//! Versioning runtime — ported from the standalone `cadwyn-core` crate.
 
-#![deny(missing_docs)]
-#![warn(rust_2018_idioms)]
+#![allow(missing_docs)]
 
 pub mod bundle;
-pub mod change;
+mod change; // private to dodge name clash with the `change` fn re-export below
 pub mod dispatch;
 pub mod error;
 #[macro_use]

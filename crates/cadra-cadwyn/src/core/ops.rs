@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 
-use crate::error::MigrationError;
+use super::error::MigrationError;
 
 /// Rename a top-level field of a JSON object. Returns `Ok(true)` if rename happened,
 /// `Ok(false)` if `from` was absent (idempotent), `Err` if body is not an object.

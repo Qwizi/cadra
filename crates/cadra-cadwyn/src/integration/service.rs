@@ -5,23 +5,23 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::task::{Context, Poll};
 
-use axum::body::{to_bytes, Body};
-use axum::response::Response;
-use cadwyn_core::{
+use crate::core::{
     CadwynError, RequestMigration, ResponseMigration, Version, VersionBundle, VersionId, VersionResolver,
 };
+use axum::body::{to_bytes, Body};
+use axum::response::Response;
 use http::Request;
 use serde_json::Value;
 use tower::Service;
 
-use crate::body::{parse_query, rebuild_uri, should_skip_body};
-use crate::config::CadwynConfig;
-use crate::error::render;
-use crate::extractor::VersionContext;
+use super::body::{parse_query, rebuild_uri, should_skip_body};
+use super::config::CadwynConfig;
+use super::error::render;
+use super::extractor::VersionContext;
 
 /// Tower service that wraps an inner axum service with cadwyn versioning.
 #[derive(Clone)]
-pub struct CadwynService<S, V: VersionId = Version, R: VersionResolver<V> = cadwyn_core::HeaderResolver<V>> {
+pub struct CadwynService<S, V: VersionId = Version, R: VersionResolver<V> = crate::core::HeaderResolver<V>> {
     pub(crate) inner: S,
     pub(crate) bundle: Arc<VersionBundle<V>>,
     pub(crate) resolver: R,
@@ -81,7 +81,7 @@ where
                     Ok(b) => b,
                     Err(e) => {
                         return Ok(render(CadwynError::MigrationFailed(
-                            cadwyn_core::MigrationError::custom(format!("body read failed: {e}")),
+                            crate::core::MigrationError::custom(format!("body read failed: {e}")),
                         )));
                     }
                 };
@@ -155,7 +155,7 @@ async fn migrate_response<V: VersionId, E>(
     let bytes = match to_bytes(body, config.max_buffer_bytes).await {
         Ok(b) => b,
         Err(e) => {
-            return Ok(render(CadwynError::MigrationFailed(cadwyn_core::MigrationError::custom(format!(
+            return Ok(render(CadwynError::MigrationFailed(crate::core::MigrationError::custom(format!(
                 "response body read failed: {e}"
             )))));
         }
@@ -197,13 +197,13 @@ async fn migrate_response<V: VersionId, E>(
 }
 
 // Bridge from dispatch::ResolveError into CadwynError (CadwynError has no From impl by default).
-fn e_to_core(e: cadwyn_core::ResolveError) -> CadwynError {
+fn e_to_core(e: crate::core::ResolveError) -> CadwynError {
     match e {
-        cadwyn_core::ResolveError::Malformed { value, detail } => {
+        crate::core::ResolveError::Malformed { value, detail } => {
             CadwynError::MalformedHeader { header: "version", detail: format!("`{value}`: {detail}") }
         }
-        cadwyn_core::ResolveError::MissingRequired(h) => CadwynError::MissingHeader(h),
-        cadwyn_core::ResolveError::NonUtf8(h) => {
+        crate::core::ResolveError::MissingRequired(h) => CadwynError::MissingHeader(h),
+        crate::core::ResolveError::NonUtf8(h) => {
             CadwynError::MalformedHeader { header: h, detail: "non-UTF-8 bytes".into() }
         }
     }

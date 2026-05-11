@@ -31,29 +31,50 @@ pub struct UserResource;
 
 static USER_FIELDS: &[ResourceField] = &[
     ResourceField {
-        name: "id", ty: FieldType::Int,
-        filterable: true, sortable: true, expandable: false, includable: false, relation: None,
+        name: "id",
+        ty: FieldType::Int,
+        filterable: true,
+        sortable: true,
+        expandable: false,
+        includable: false,
+        relation: None,
     },
     ResourceField {
-        name: "email", ty: FieldType::String,
-        filterable: true, sortable: true, expandable: false, includable: false, relation: None,
+        name: "email",
+        ty: FieldType::String,
+        filterable: true,
+        sortable: true,
+        expandable: false,
+        includable: false,
+        relation: None,
     },
     ResourceField {
-        name: "status", ty: FieldType::String,
-        filterable: true, sortable: false, expandable: false, includable: false, relation: None,
+        name: "status",
+        ty: FieldType::String,
+        filterable: true,
+        sortable: false,
+        expandable: false,
+        includable: false,
+        relation: None,
     },
     ResourceField {
-        name: "created_at", ty: FieldType::String,
-        filterable: true, sortable: true, expandable: false, includable: false, relation: None,
+        name: "created_at",
+        ty: FieldType::String,
+        filterable: true,
+        sortable: true,
+        expandable: false,
+        includable: false,
+        relation: None,
     },
 ];
-static USER_META: ResourceMetadata = ResourceMetadata {
-    name: "user", object: "user", prefix: "usr", id_field: "id", fields: USER_FIELDS,
-};
+static USER_META: ResourceMetadata =
+    ResourceMetadata { name: "user", object: "user", prefix: "usr", id_field: "id", fields: USER_FIELDS };
 impl ApiResource for UserResource {
     const OBJECT: &'static str = "user";
     const PREFIX: &'static str = "usr";
-    fn metadata() -> &'static ResourceMetadata { &USER_META }
+    fn metadata() -> &'static ResourceMetadata {
+        &USER_META
+    }
 }
 
 impl CadraEntity for user_entity::Entity {
@@ -83,7 +104,10 @@ async fn setup() -> DatabaseConnection {
         ("c@d.com", "pending", "2026-02-01"),
         ("e@f.com", "active", "2026-03-01"),
         ("g@h.com", "banned", "2026-04-01"),
-    ].iter().enumerate() {
+    ]
+    .iter()
+    .enumerate()
+    {
         use sea_orm::ActiveValue::Set;
         let row = user_entity::ActiveModel {
             id: Set((i as i64) + 1),

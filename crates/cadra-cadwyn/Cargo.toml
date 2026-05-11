@@ -1,6 +1,6 @@
 [package]
 name        = "cadra-cadwyn"
-description = "Cadwyn (API versioning) bridge for Cadra"
+description = "API versioning for Cadra (absorbed Cadwyn)"
 version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
@@ -9,12 +9,26 @@ repository.workspace   = true
 authors.workspace      = true
 
 [dependencies]
-cadra-core  = { workspace = true }
-cadra-axum  = { workspace = true }
-cadwyn      = { workspace = true }
-cadwyn-core = { workspace = true }
-cadwyn-axum = { workspace = true }
-axum        = { workspace = true }
-serde_json  = { workspace = true }
-http        = { workspace = true }
-async-trait = { workspace = true }
+cadra-core    = { workspace = true }
+
+# axum stack (integration submodule)
+axum             = { workspace = true }
+tower            = { workspace = true }
+http             = { workspace = true }
+http-body        = { workspace = true }
+http-body-util   = { workspace = true }
+bytes            = { workspace = true }
+
+# data
+serde            = { workspace = true }
+serde_json       = { workspace = true }
+chrono           = { workspace = true }
+uuid             = { workspace = true }
+
+# errors + async
+thiserror        = { workspace = true }
+tracing          = { workspace = true }
+async-trait      = { workspace = true }
+futures-core     = { workspace = true }
+futures-util     = { workspace = true }
+pin-project-lite = { workspace = true }

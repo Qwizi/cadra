@@ -18,4 +18,4 @@ pub mod route;
 
 pub use backend::OpenApiBackend;
 pub use params::parameter_specs;
-pub use schemas::{schema_specs, ParamSpec, ParamLocation};
+pub use schemas::{schema_specs, ParamLocation, ParamSpec};

@@ -68,7 +68,7 @@ fn api_resource_consts() {
 fn iterator_helpers_work() {
     let m = UserResource::metadata();
     assert_eq!(m.filterable_fields().count(), 3); // email + created_at + status (id not marked filterable)
-    assert_eq!(m.sortable_fields().count(), 2);   // email + created_at
+    assert_eq!(m.sortable_fields().count(), 2); // email + created_at
     assert_eq!(m.expandable_fields().count(), 1); // organization
 }
 

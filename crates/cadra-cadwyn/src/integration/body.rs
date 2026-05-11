@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use http::{HeaderMap, Uri};
 
-use crate::config::CadwynConfig;
+use super::config::CadwynConfig;
 
 /// Return `true` if the body should be passed through without JSON migration.
 ///

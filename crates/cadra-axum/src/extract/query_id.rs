@@ -10,7 +10,7 @@ use uuid::Uuid;
 use crate::response::ApiError;
 
 /// Reads `?<param>=<public-id>` and yields its UUID. Configurable param via the
-/// [`PublicIdQuery::with_param`] builder; defaults to `"id"`.
+/// param defaults to `"id"`.
 pub struct PublicIdQuery<K: ResourceKind + Default> {
     /// Decoded UUID.
     pub uuid: Uuid,
@@ -21,10 +21,9 @@ impl<K: ResourceKind + Default> PublicIdQuery<K> {
     fn decode_from(query: &str, param: &str) -> Result<Self, ApiError> {
         let pairs: Vec<(String, String)> = serde_urlencoded::from_str(query)
             .map_err(|e| ApiError::bad_request("invalid_query", e.to_string()))?;
-        let value = pairs
-            .into_iter()
-            .find_map(|(k, v)| if k == param { Some(v) } else { None })
-            .ok_or_else(|| ApiError::bad_request("missing_id", format!("missing `{param}` query parameter")))?;
+        let value = pairs.into_iter().find_map(|(k, v)| if k == param { Some(v) } else { None }).ok_or_else(
+            || ApiError::bad_request("missing_id", format!("missing `{param}` query parameter")),
+        )?;
         let uuid = decode_expected(&value, K::default()).map_err(ApiError::from)?;
         Ok(Self { uuid, _kind: PhantomData })
     }

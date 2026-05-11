@@ -40,8 +40,8 @@ where
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         let raw = parts.uri.query().unwrap_or("");
-        let pairs: Vec<(String, String)> =
-            serde_urlencoded::from_str(raw).map_err(|e| ApiError::bad_request("invalid_query", e.to_string()))?;
+        let pairs: Vec<(String, String)> = serde_urlencoded::from_str(raw)
+            .map_err(|e| ApiError::bad_request("invalid_query", e.to_string()))?;
         let ast = parse_query(pairs).map_err(ApiError::from)?;
         let valid = ast.validate(R::metadata()).map_err(ApiError::from)?;
         Ok(Self { ast: valid, _marker: PhantomData })

@@ -13,7 +13,7 @@ use http::request::Parts;
 use http::Uri;
 use thiserror::Error;
 
-use crate::version::VersionId;
+use super::version::VersionId;
 
 /// Error returned by [`VersionResolver::resolve`].
 #[derive(Debug, Error)]

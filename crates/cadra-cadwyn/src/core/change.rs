@@ -5,8 +5,8 @@ use std::any::TypeId;
 use http::Method;
 use serde_json::Value;
 
-use crate::error::MigrationError;
-use crate::migration::{RequestMigration, ResponseMigration};
+use super::error::MigrationError;
+use super::migration::{RequestMigration, ResponseMigration};
 
 /// Describes one breaking change between two consecutive API versions.
 ///

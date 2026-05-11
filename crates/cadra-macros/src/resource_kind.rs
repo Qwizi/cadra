@@ -11,10 +11,7 @@ pub fn expand(input: TokenStream) -> syn::Result<TokenStream> {
     let name = &input.ident;
 
     let Data::Enum(DataEnum { variants, .. }) = &input.data else {
-        return Err(syn::Error::new_spanned(
-            &input,
-            "CadraResourceKind can only be derived on enums",
-        ));
+        return Err(syn::Error::new_spanned(&input, "CadraResourceKind can only be derived on enums"));
     };
 
     let mut entries: Vec<(syn::Ident, String, String)> = Vec::with_capacity(variants.len());
@@ -36,16 +33,10 @@ pub fn expand(input: TokenStream) -> syn::Result<TokenStream> {
             ));
         }
         if !seen_prefixes.insert(prefix.clone()) {
-            return Err(syn::Error::new_spanned(
-                variant,
-                format!("duplicate prefix `{prefix}`"),
-            ));
+            return Err(syn::Error::new_spanned(variant, format!("duplicate prefix `{prefix}`")));
         }
         if !seen_objects.insert(object.clone()) {
-            return Err(syn::Error::new_spanned(
-                variant,
-                format!("duplicate object `{object}`"),
-            ));
+            return Err(syn::Error::new_spanned(variant, format!("duplicate object `{object}`")));
         }
         entries.push((variant.ident.clone(), prefix, object));
     }
@@ -110,9 +101,9 @@ fn parse_variant_attrs(variant: &syn::Variant) -> syn::Result<(String, String)> 
         })?;
     }
 
-    let prefix = prefix
-        .ok_or_else(|| syn::Error::new_spanned(variant, "missing #[cadra(prefix = \"...\")]"))?;
-    let object = object
-        .ok_or_else(|| syn::Error::new_spanned(variant, "missing #[cadra(object = \"...\")]"))?;
+    let prefix =
+        prefix.ok_or_else(|| syn::Error::new_spanned(variant, "missing #[cadra(prefix = \"...\")]"))?;
+    let object =
+        object.ok_or_else(|| syn::Error::new_spanned(variant, "missing #[cadra(object = \"...\")]"))?;
     Ok((prefix, object))
 }

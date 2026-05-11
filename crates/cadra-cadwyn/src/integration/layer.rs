@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use cadwyn_core::{HeaderResolver, Version, VersionBundle, VersionId, VersionResolver};
+use crate::core::{HeaderResolver, Version, VersionBundle, VersionId, VersionResolver};
 use tower::Layer;
 
-use crate::config::CadwynConfig;
-use crate::service::CadwynService;
+use super::config::CadwynConfig;
+use super::service::CadwynService;
 
 /// Tower [`Layer`] that adds version dispatch + request/response migration to any axum service.
 ///

@@ -1,7 +1,7 @@
 //! Declarative macros for terse version-change definitions.
 //!
 //! ```
-//! use cadwyn_core::{version_change, change, VersionBundle};
+//! use cadra_cadwyn::{version_change, change, VersionBundle};
 //! use chrono::NaiveDate;
 //!
 //! version_change! {
@@ -51,7 +51,7 @@ macro_rules! version_change {
         $(#[$meta])*
         $vis struct $name;
 
-        impl $crate::VersionChange for $name {
+        impl $crate::core::VersionChange for $name {
             fn id(&self) -> &'static str { $id }
             $( fn description(&self) -> &'static str { $desc } )?
 
@@ -73,21 +73,21 @@ macro_rules! version_change {
 
             fn migrate_request(
                 &self,
-                req: &mut $crate::RequestMigration<'_>,
-            ) -> ::core::result::Result<(), $crate::MigrationError> {
-                $( $crate::ops::rename_field(req.body, $rf_from, $rf_to)?; )*
-                $( $crate::ops::add_field_if_missing(req.body, $fd_name, $fd_default)?; )*
-                $( $crate::ops::drop_field(req.body, $fe_name)?; )*
+                req: &mut $crate::core::RequestMigration<'_>,
+            ) -> ::core::result::Result<(), $crate::core::MigrationError> {
+                $( $crate::core::ops::rename_field(req.body, $rf_from, $rf_to)?; )*
+                $( $crate::core::ops::add_field_if_missing(req.body, $fd_name, $fd_default)?; )*
+                $( $crate::core::ops::drop_field(req.body, $fe_name)?; )*
                 ::core::result::Result::Ok(())
             }
 
             fn migrate_response(
                 &self,
-                resp: &mut $crate::ResponseMigration<'_>,
-            ) -> ::core::result::Result<(), $crate::MigrationError> {
-                $( $crate::ops::rename_field(resp.body, $rf_to, $rf_from)?; )*
-                $( $crate::ops::drop_field(resp.body, $fd_name)?; )*
-                $( $crate::ops::add_field_if_missing(resp.body, $fe_name, $fe_default)?; )*
+                resp: &mut $crate::core::ResponseMigration<'_>,
+            ) -> ::core::result::Result<(), $crate::core::MigrationError> {
+                $( $crate::core::ops::rename_field(resp.body, $rf_to, $rf_from)?; )*
+                $( $crate::core::ops::drop_field(resp.body, $fd_name)?; )*
+                $( $crate::core::ops::add_field_if_missing(resp.body, $fe_name, $fe_default)?; )*
                 ::core::result::Result::Ok(())
             }
         }

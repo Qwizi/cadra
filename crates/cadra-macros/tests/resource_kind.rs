@@ -1,6 +1,6 @@
 //! Integration tests for `#[derive(CadraResourceKind)]`.
 
-use cadra_id::{encode, decode_expected, PublicIdError, ResourceKind};
+use cadra_id::{decode_expected, encode, PublicIdError, ResourceKind};
 use cadra_macros::CadraResourceKind;
 use uuid::Uuid;
 

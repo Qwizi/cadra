@@ -159,24 +159,24 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 ## Phase 7 — cadra-cadwyn absorption (kill standalone cadwyn-*)
 
 ### 7a. Port versioning core (cadwyn-core → cadra-cadwyn/src/core/)
-- [ ] mkdir `cadra-cadwyn/src/core/`
-- [ ] Copy `version.rs`, `change.rs`, `bundle.rs`, `dispatch.rs`, `migration.rs`, `ops.rs`, `side_effect.rs`, `error.rs`, `macros.rs`
-- [ ] Add `core/mod.rs` re-exporting public items (mirror old cadwyn-core lib.rs)
-- [ ] Rewrite imports: `use crate::xxx` → `use super::xxx` (peer modules)
-- [ ] Update `version_change!` macro `$crate::xxx` paths to match new exports
-- [ ] cadra-cadwyn `Cargo.toml`: drop `cadwyn-core`, add direct deps (uuid, chrono, serde_json, thiserror, http)
-- [ ] `cadra-cadwyn/src/lib.rs`: `pub mod core;` + `pub use core::*;`
-- [ ] Tests: copy `bundle/tests/*` if any; ensure all pass
+- [x] mkdir `cadra-cadwyn/src/core/`
+- [x] Copy version/change/bundle/dispatch/migration/ops/side_effect/error/macros.rs
+- [x] Add `core/mod.rs` re-exporting public items
+- [x] Rewrite imports: `use crate::xxx` → `use super::xxx` in integration (peer modules)
+- [x] Update `version_change!` macro `$crate::xxx` → `$crate::core::xxx`
+- [x] cadra-cadwyn Cargo.toml: drop cadwyn-core, add direct deps
+- [x] cadra-cadwyn lib.rs: `pub mod core;` + re-exports
+- [x] All ported tests pass (37 unit + 2 doctest)
 
 ### 7b. Port axum integration (cadwyn-axum → cadra-cadwyn/src/integration/)
-- [ ] mkdir `cadra-cadwyn/src/integration/`
-- [ ] Copy `body.rs`, `config.rs`, `error.rs`, `extractor.rs`, `layer.rs`, `router.rs`, `service.rs`, `prelude.rs`
-- [ ] Add `integration/mod.rs` mirroring cadwyn-axum lib.rs
-- [ ] Rewrite imports: `use cadwyn_core::xxx` → `use crate::core::xxx`
-- [ ] Rewrite imports: `use crate::xxx` → `use super::xxx`
-- [ ] cadra-cadwyn `Cargo.toml`: drop `cadwyn-axum`, add direct deps (axum, tower, http-body-util, bytes, futures-core, pin-project-lite, async-trait)
-- [ ] `cadra-cadwyn/src/lib.rs`: `pub mod integration;` + `pub use integration::prelude::*;`
-- [ ] Integration tests carried over
+- [x] mkdir `cadra-cadwyn/src/integration/`
+- [x] Copy body/config/error/extractor/layer/router/service/prelude.rs
+- [x] Add integration/mod.rs mirroring cadwyn-axum lib.rs
+- [x] Rewrite imports: `use cadwyn_core::xxx` → `use crate::core::xxx`
+- [x] Rewrite imports: `use crate::xxx` → `use super::xxx` in integration
+- [x] cadra-cadwyn Cargo.toml: drop cadwyn-axum, add axum/tower/http stack
+- [x] cadra-cadwyn lib.rs: `pub mod integration;` + prelude
+- [x] Integration tests carried over (path_dispatch + query_dispatch + end_to_end)
 
 ### 7c. Bridge over Cadra primitives
 - [ ] `cadra-cadwyn::bridge::CadraVersionedQuery<R>` — uses cadra-core parser + cadwyn forward migration
@@ -190,13 +190,13 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 - [ ] **Delete cadwyn-openapi-utoipa** (after move)
 
 ### 7e. Delete vendored cadwyn-* crates
-- [ ] Remove `crates/cadwyn`
-- [ ] Remove `crates/cadwyn-core`
-- [ ] Remove `crates/cadwyn-axum`
-- [ ] Remove `crates/cadwyn-macros` (proc-macro stub — replaced by cadra-macros or absorbed)
-- [ ] Remove `crates/cadwyn-openapi-utoipa`
-- [ ] Remove `crates/cadwyn-test-utils` (fold into `cadra-test-utils` if created)
-- [ ] Update workspace `members` + `workspace.dependencies` (remove cadwyn-* entries)
+- [x] Remove `crates/cadwyn`
+- [x] Remove `crates/cadwyn-core`
+- [x] Remove `crates/cadwyn-axum`
+- [x] Remove `crates/cadwyn-macros`
+- [ ] Remove `crates/cadwyn-openapi-utoipa` (already removed; per-version openapi logic to merge into cadra-openapi in Phase 7d)
+- [x] Remove `crates/cadwyn-test-utils`
+- [x] Update workspace members + workspace.dependencies (cadwyn-* removed)
 
 ### 7f. Facade rename
 - [ ] `cadra::cadwyn` module → `cadra::versioning` (clearer naming under Cadra umbrella)

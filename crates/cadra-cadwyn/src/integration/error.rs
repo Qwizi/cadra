@@ -1,8 +1,8 @@
 //! Rendering [`CadwynError`] as an axum [`Response`].
 
+use crate::core::CadwynError;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use cadwyn_core::CadwynError;
 use http::StatusCode;
 use serde_json::json;
 

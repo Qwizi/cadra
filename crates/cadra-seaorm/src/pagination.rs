@@ -50,17 +50,12 @@ fn primary_filter<E: CadraEntity>(
     direction: Direction,
     id_col: E::Column,
 ) -> Result<Condition, CadraSeaormError> {
-    let col = E::column_for(&sort.field)
-        .ok_or_else(|| CadraSeaormError::UnknownField(sort.field.clone()))?;
+    let col = E::column_for(&sort.field).ok_or_else(|| CadraSeaormError::UnknownField(sort.field.clone()))?;
     let v = scalar_to_value(value);
 
     let strict_cmp = match (sort.dir, direction) {
-        (SortDir::Asc, Direction::After) | (SortDir::Desc, Direction::Before) => {
-            Expr::col(col).gt(v.clone())
-        }
-        (SortDir::Desc, Direction::After) | (SortDir::Asc, Direction::Before) => {
-            Expr::col(col).lt(v.clone())
-        }
+        (SortDir::Asc, Direction::After) | (SortDir::Desc, Direction::Before) => Expr::col(col).gt(v.clone()),
+        (SortDir::Desc, Direction::After) | (SortDir::Asc, Direction::Before) => Expr::col(col).lt(v.clone()),
     };
     let id_cmp = id_only_filter::<E>(payload, direction, id_col);
     let eq_with_id = Condition::all().add(Expr::col(col).eq(v)).add(id_cmp);
@@ -68,7 +63,11 @@ fn primary_filter<E: CadraEntity>(
     Ok(Condition::any().add(strict_cmp).add(eq_with_id))
 }
 
-fn id_only_filter<E: CadraEntity>(payload: &CursorPayload, direction: Direction, id_col: E::Column) -> Condition {
+fn id_only_filter<E: CadraEntity>(
+    payload: &CursorPayload,
+    direction: Direction,
+    id_col: E::Column,
+) -> Condition {
     // Cursor.id holds the public-ID wire string; comparing against a UUID column needs
     // decoding. For MVP the cursor stores the bare UUID string form, kept simple.
     let id_value = sea_query::Value::String(Some(Box::new(payload.id.clone())));
@@ -80,11 +79,7 @@ fn id_only_filter<E: CadraEntity>(payload: &CursorPayload, direction: Direction,
 }
 
 /// Build the cursor for a row: capture the active sort-key values + the row's public ID.
-pub fn encode_cursor_for_row(
-    sort_values: Vec<ScalarValue>,
-    id: String,
-    direction: Direction,
-) -> String {
+pub fn encode_cursor_for_row(sort_values: Vec<ScalarValue>, id: String, direction: Direction) -> String {
     let payload =
         CursorPayload { v: cadra_core::cursor::CURRENT_VERSION, sort: sort_values, id, dir: direction };
     cadra_core::cursor::encode(&payload)

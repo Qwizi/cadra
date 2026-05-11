@@ -14,42 +14,49 @@ use crate::schemas::ParamSpec;
 pub fn parameter_specs(meta: &ResourceMetadata) -> Vec<ParamSpec> {
     let mut out: Vec<ParamSpec> = Vec::new();
 
-    out.push(ParamSpec::query(
-        "limit",
-        json!({"type": "integer", "minimum": 1, "maximum": 100, "default": 20}),
-    ).with_description("Page size (1–100)"));
+    out.push(
+        ParamSpec::query("limit", json!({"type": "integer", "minimum": 1, "maximum": 100, "default": 20}))
+            .with_description("Page size (1–100)"),
+    );
 
-    out.push(ParamSpec::query("starting_after", json!({"type": "string"}))
-        .with_description("Opaque cursor — fetch the page after this anchor."));
-    out.push(ParamSpec::query("ending_before", json!({"type": "string"}))
-        .with_description("Opaque cursor — fetch the page before this anchor."));
+    out.push(
+        ParamSpec::query("starting_after", json!({"type": "string"}))
+            .with_description("Opaque cursor — fetch the page after this anchor."),
+    );
+    out.push(
+        ParamSpec::query("ending_before", json!({"type": "string"}))
+            .with_description("Opaque cursor — fetch the page before this anchor."),
+    );
 
-    out.push(ParamSpec::query("sort", json!({"type": "string"}))
-        .with_description("Comma-separated sort terms; prefix with `-` for descending."));
+    out.push(
+        ParamSpec::query("sort", json!({"type": "string"}))
+            .with_description("Comma-separated sort terms; prefix with `-` for descending."),
+    );
 
-    out.push(ParamSpec::query(
-        "expand[]",
-        json!({"type": "array", "items": {"type": "string"}}),
-    ).with_description("Embed related objects inline."));
+    out.push(
+        ParamSpec::query("expand[]", json!({"type": "array", "items": {"type": "string"}}))
+            .with_description("Embed related objects inline."),
+    );
 
-    out.push(ParamSpec::query(
-        "include[]",
-        json!({"type": "array", "items": {"type": "string"}}),
-    ).with_description("Side-load related objects."));
+    out.push(
+        ParamSpec::query("include[]", json!({"type": "array", "items": {"type": "string"}}))
+            .with_description("Side-load related objects."),
+    );
 
-    out.push(ParamSpec::query(
-        format!("fields[{}]", meta.name),
-        json!({"type": "string"}),
-    ).with_description(format!("Comma-separated subset of `{}` fields to include.", meta.name)));
+    out.push(
+        ParamSpec::query(format!("fields[{}]", meta.name), json!({"type": "string"}))
+            .with_description(format!("Comma-separated subset of `{}` fields to include.", meta.name)),
+    );
 
     for field in meta.filterable_fields() {
         let schema = field_type_schema(&field.ty);
         for op in field_ops(field.ty) {
             let name = format!("{}[{}]", field.name, op.as_str());
-            out.push(
-                ParamSpec::query(name, schema.clone())
-                    .with_description(format!("Filter by `{}` ({}).", field.name, op.as_str())),
-            );
+            out.push(ParamSpec::query(name, schema.clone()).with_description(format!(
+                "Filter by `{}` ({}).",
+                field.name,
+                op.as_str()
+            )));
         }
     }
     out
@@ -83,21 +90,35 @@ mod tests {
 
     static FIELDS: &[ResourceField] = &[
         ResourceField {
-            name: "id", ty: FieldType::PublicId,
-            filterable: true, sortable: false, expandable: false, includable: false, relation: None,
+            name: "id",
+            ty: FieldType::PublicId,
+            filterable: true,
+            sortable: false,
+            expandable: false,
+            includable: false,
+            relation: None,
         },
         ResourceField {
-            name: "email", ty: FieldType::String,
-            filterable: true, sortable: true, expandable: false, includable: false, relation: None,
+            name: "email",
+            ty: FieldType::String,
+            filterable: true,
+            sortable: true,
+            expandable: false,
+            includable: false,
+            relation: None,
         },
         ResourceField {
-            name: "created_at", ty: FieldType::DateTime,
-            filterable: true, sortable: true, expandable: false, includable: false, relation: None,
+            name: "created_at",
+            ty: FieldType::DateTime,
+            filterable: true,
+            sortable: true,
+            expandable: false,
+            includable: false,
+            relation: None,
         },
     ];
-    static META: ResourceMetadata = ResourceMetadata {
-        name: "user", object: "user", prefix: "usr", id_field: "id", fields: FIELDS,
-    };
+    static META: ResourceMetadata =
+        ResourceMetadata { name: "user", object: "user", prefix: "usr", id_field: "id", fields: FIELDS };
 
     #[test]
     fn emits_pagination_and_sort_params() {
