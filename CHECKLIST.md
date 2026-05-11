@@ -152,9 +152,9 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 - [ ] Snapshot tests for generated spec
 
 ### 6e. Per-version support (gated)
-- [ ] `versioning` feature flag
-- [ ] When enabled: accept `cadra-cadwyn::VersionBundle`, walk backward chain, emit per-version spec via `openapi_delta`
-- [ ] `/openapi.json?v=YYYY-MM-DD` route
+- [x] `versioning` feature flag wires cadra-cadwyn
+- [x] When enabled: accepts cadra-cadwyn::VersionBundle, walks backward chain, emits per-version spec via openapi_delta
+- [ ] `/openapi.json?v=YYYY-MM-DD` route (deferred — Phase 7d follow-up)
 
 ## Phase 7 — cadra-cadwyn absorption (kill standalone cadwyn-*)
 
@@ -184,10 +184,10 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 - [ ] Unit tests on the bridge
 
 ### 7d. Move per-version OpenAPI logic into cadra-openapi
-- [ ] cadra-openapi `versioning` feature: depends on `cadra-cadwyn`
-- [ ] Port `OpenApiPerVersion::build` from `cadwyn-openapi-utoipa` into `cadra-openapi::versioning`
-- [ ] Port `/openapi.json?v=...` route into `cadra-openapi`
-- [ ] **Delete cadwyn-openapi-utoipa** (after move)
+- [x] cadra-openapi `versioning` feature: depends on cadra-cadwyn
+- [x] Port OpenApiPerVersion::build into cadra-openapi::versioning
+- [ ] Port `/openapi.json?v=...` route variant (deferred — current /openapi.json route serves HEAD spec)
+- [x] cadwyn-openapi-utoipa deleted; logic absorbed into cadra-openapi
 
 ### 7e. Delete vendored cadwyn-* crates
 - [x] Remove `crates/cadwyn`

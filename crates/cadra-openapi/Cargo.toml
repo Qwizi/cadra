@@ -1,6 +1,6 @@
 [package]
 name        = "cadra-openapi"
-description = "OpenAPI generation for Cadra (utoipa backend)"
+description = "OpenAPI generation for Cadra (utoipa backend; optional per-version variant)"
 version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
@@ -9,14 +9,16 @@ repository.workspace   = true
 authors.workspace      = true
 
 [features]
-default = ["utoipa", "axum"]
-utoipa  = ["dep:utoipa"]
-axum    = ["dep:axum"]
+default    = ["utoipa", "axum"]
+utoipa     = ["dep:utoipa"]
+axum       = ["dep:axum"]
+versioning = ["dep:cadra-cadwyn"]
 
 [dependencies]
-cadra-core = { workspace = true }
-cadra-id   = { workspace = true }
-serde      = { workspace = true }
-serde_json = { workspace = true }
-utoipa     = { workspace = true, optional = true }
-axum       = { workspace = true, optional = true }
+cadra-core   = { workspace = true }
+cadra-id     = { workspace = true }
+cadra-cadwyn = { workspace = true, optional = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+utoipa       = { workspace = true, optional = true }
+axum         = { workspace = true, optional = true }

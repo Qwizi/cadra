@@ -13,6 +13,9 @@ pub mod backend;
 pub mod params;
 pub mod schemas;
 
+#[cfg(feature = "versioning")]
+pub mod versioning;
+
 #[cfg(feature = "axum")]
 pub mod route;
 
