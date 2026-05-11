@@ -264,13 +264,12 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 
 | Crate | Tests | Status |
 |---|---:|---|
-| cadra-id | 29 | ✅ |
-| cadra-core | 52 | ✅ |
-| cadra-macros | 0 | pending |
-| cadra-axum | 0 | pending |
-| cadra-seaorm | 0 | pending |
-| cadra-openapi | 0 | pending |
-| cadra-cadwyn (absorbing) | 0 | pending |
-| vendored cadwyn-* (temporary) | 52 | ✅ |
-| **Total** | **133** | |
-
+| cadra-id                  | 29 | ✅ |
+| cadra-core                | 54 | ✅ |
+| cadra-macros              | 10 | ✅ |
+| cadra-axum                |  8 | ✅ |
+| cadra-seaorm              |  6 | ✅ |
+| cadra-openapi             |  2 | ✅ |
+| cadra-cadwyn (absorbed)   | 39 | ✅ |
+| example-axum-seaorm-basic |  7 | ✅ |
+| **Total**                 | **155** | |
