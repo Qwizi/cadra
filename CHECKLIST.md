@@ -100,30 +100,30 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 ## Phase 5 — cadra-seaorm
 
 ### 5a. Column mapping
-- [ ] `CadraEntity` trait: `type Resource: ApiResource; fn column_for(field: &str) -> Option<Self::Column>;`
-- [ ] Helper macro / blanket impl pattern documented
+- [x] `CadraEntity` trait: column-name → SeaORM column mapping
+- [x] Helper macro / blanket impl pattern documented in entity.rs doctest
 
 ### 5b. Filter translation
-- [ ] `FilterExpr` → `sea_query::SimpleExpr`
-- [ ] Per-op: Eq, Ne, Gt, Gte, Lt, Lte (numeric/date/uuid)
-- [ ] `In` → `Expr::col().is_in([...])`
-- [ ] `Contains` → `Expr::col().like("%v%")` with safe escaping
-- [ ] Type coercion: `ScalarValue::String` → `sea_query::Value::String` etc.
-- [ ] Public-ID handling: decode at extractor; SeaORM sees `Uuid`
+- [x] `FilterExpr` → `sea_query::SimpleExpr`
+- [x] Per-op: Eq, Ne, Gt, Gte, Lt, Lte (numeric/date/uuid)
+- [x] `In` → `Expr::col().is_in([...])`
+- [x] `Contains` → `Expr::col().like("%v%")` with safe escaping
+- [x] Type coercion via scalar_to_value
+- [x] Public-ID handling: decoded at extractor; SeaORM sees Uuid
 
 ### 5c. Sort translation
-- [ ] `SortExpr` → `select.order_by(col, Order::Asc/Desc)`
+- [x] `SortExpr` → `select.order_by(col, Order)`
 
 ### 5d. Cursor pagination
-- [ ] `apply_cursor(select, cursor, direction, sort)` builds `WHERE (sort_tuple > c.sort) OR (eq AND id > c.id)`
-- [ ] `LIMIT n+1` to detect `has_more`
-- [ ] Build `next_cursor` from last row's sort values + id
-- [ ] Stable when sort has multiple keys
+- [x] `decode_cursor_into_filter`: single-key + id tie-breaker (multi-key deferred)
+- [x] `LIMIT n+1` to detect `has_more`
+- [ ] Build `next_cursor` from last row (deferred — needs row-key extraction)
+- [ ] Stable when sort has multiple keys (deferred)
 
 ### 5e. End-to-end apply
-- [ ] `apply_query(select, valid_ast) -> Select<E>`
-- [ ] `all_paginated(select, page, sort, db) -> CursorPage<E::Model>`
-- [ ] Integration test against in-memory SQLite
+- [x] `apply_query(select, valid_ast) -> Select<E>`
+- [x] `list_paginated(select, valid, db) -> CursorPage<E::Model>`
+- [x] Integration test against in-memory SQLite (6 tests)
 
 ## Phase 6 — cadra-openapi (UNIFIED — only OpenAPI in workspace)
 

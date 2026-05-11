@@ -11,10 +11,17 @@ authors.workspace      = true
 [dependencies]
 cadra-core = { workspace = true }
 cadra-id   = { workspace = true }
-sea-orm    = { workspace = true }
-sea-query  = { workspace = true }
+serde      = { workspace = true }
+sea-orm    = { workspace = true, features = ["with-chrono", "with-uuid"] }
+sea-query  = { workspace = true, features = ["with-chrono", "with-uuid"] }
 serde_json = { workspace = true }
 chrono     = { workspace = true }
 uuid       = { workspace = true }
 thiserror  = { workspace = true }
 async-trait = { workspace = true }
+
+[dev-dependencies]
+tokio             = { workspace = true }
+sea-orm-migration = { workspace = true }
+serde_urlencoded  = { workspace = true }
+serde             = { workspace = true }
