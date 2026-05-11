@@ -1,0 +1,25 @@
+[package]
+name        = "cadra-axum"
+description = "Axum extractors + responses for Cadra"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+repository.workspace   = true
+authors.workspace      = true
+
+[dependencies]
+cadra-core    = { workspace = true }
+cadra-id      = { workspace = true }
+axum          = { workspace = true }
+tower         = { workspace = true }
+http          = { workspace = true }
+serde         = { workspace = true }
+serde_json    = { workspace = true }
+serde_urlencoded = { workspace = true }
+thiserror     = { workspace = true }
+async-trait   = { workspace = true }
+
+[dev-dependencies]
+tokio          = { workspace = true }
+http-body-util = { workspace = true }

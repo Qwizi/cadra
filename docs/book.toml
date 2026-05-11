@@ -1,0 +1,10 @@
+[book]
+title    = "cadra"
+authors  = ["Adrian Ciolek"]
+language = "en"
+src      = "src"
+
+[output.html]
+default-theme  = "navy"
+git-repository-url = "https://github.com/Qwizi/cadra"
+edit-url-template  = "https://github.com/Qwizi/cadra/edit/main/docs/{path}"

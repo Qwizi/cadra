@@ -1,0 +1,95 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/cadra",
+    "crates/cadra-id",
+    "crates/cadra-core",
+    "crates/cadra-macros",
+    "crates/cadra-seaorm",
+    "crates/cadra-axum",
+    "crates/cadra-openapi",
+    "crates/cadra-cadwyn",
+    "crates/cadwyn",
+    "crates/cadwyn-core",
+    "crates/cadwyn-macros",
+    "crates/cadwyn-axum",
+    "crates/cadwyn-openapi-utoipa",
+    "crates/cadwyn-test-utils",
+    "examples/axum-seaorm-basic",
+    "xtask",
+]
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2021"
+rust-version = "1.94"
+license      = "MIT OR Apache-2.0"
+repository   = "https://github.com/Qwizi/cadra"
+homepage     = "https://github.com/Qwizi/cadra"
+authors      = ["Adrian Ciolek <ciolek.adrian@proton.me>"]
+keywords     = ["axum", "api", "rest", "stripe", "framework"]
+categories   = ["web-programming", "web-programming::http-server"]
+
+[workspace.dependencies]
+# cadra internal
+cadra-id      = { version = "0.1.0", path = "crates/cadra-id" }
+cadra-core    = { version = "0.1.0", path = "crates/cadra-core" }
+cadra-macros  = { version = "0.1.0", path = "crates/cadra-macros" }
+cadra-seaorm  = { version = "0.1.0", path = "crates/cadra-seaorm" }
+cadra-axum    = { version = "0.1.0", path = "crates/cadra-axum" }
+cadra-openapi = { version = "0.1.0", path = "crates/cadra-openapi" }
+cadra-cadwyn  = { version = "0.1.0", path = "crates/cadra-cadwyn" }
+
+# cadwyn internal (vendored)
+cadwyn                 = { version = "0.1.0", path = "crates/cadwyn" }
+cadwyn-core            = { version = "0.1.0", path = "crates/cadwyn-core" }
+cadwyn-macros          = { version = "0.1.0", path = "crates/cadwyn-macros" }
+cadwyn-axum            = { version = "0.1.0", path = "crates/cadwyn-axum" }
+cadwyn-openapi-utoipa  = { version = "0.1.0", path = "crates/cadwyn-openapi-utoipa" }
+cadwyn-test-utils      = { version = "0.1.0", path = "crates/cadwyn-test-utils" }
+
+# external — pinned to latest stable
+axum            = "0.8"
+tower           = { version = "0.5", features = ["util"] }
+tower-http      = { version = "0.6", features = ["trace", "cors", "compression-gzip"] }
+http            = "1"
+http-body       = "1"
+http-body-util  = "0.1"
+bytes           = "1"
+
+serde           = { version = "1", features = ["derive"] }
+serde_json      = "1"
+serde_urlencoded = "0.7"
+chrono          = { version = "0.4", default-features = false, features = ["serde", "clock"] }
+uuid            = { version = "1", features = ["serde", "v4", "v7"] }
+base64          = "0.22"
+
+thiserror       = "2"
+anyhow          = "1"
+tracing         = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+utoipa          = { version = "5", features = ["chrono", "uuid"] }
+
+sea-orm         = { version = "1.1", default-features = false, features = ["sqlx-sqlite", "runtime-tokio-rustls", "macros"] }
+sea-orm-migration = { version = "1.1", default-features = false, features = ["sqlx-sqlite", "runtime-tokio-rustls"] }
+sea-query       = "0.32"
+
+tokio           = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net"] }
+futures-core    = "0.3"
+futures-util    = "0.3"
+async-trait     = "0.1"
+pin-project-lite = "0.2"
+
+syn             = { version = "2", features = ["full", "extra-traits"] }
+quote           = "1"
+proc-macro2     = "1"
+
+criterion       = { version = "0.8", features = ["html_reports", "async_tokio"] }
+trybuild        = "1"
+insta           = "1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

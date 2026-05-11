@@ -1,0 +1,10 @@
+[package]
+name    = "example-axum-seaorm-basic"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+cadra = { path = "../../crates/cadra" }
+axum  = { workspace = true }
+tokio = { workspace = true }

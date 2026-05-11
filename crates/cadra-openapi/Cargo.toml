@@ -1,0 +1,20 @@
+[package]
+name        = "cadra-openapi"
+description = "OpenAPI generation for Cadra (utoipa backend)"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+repository.workspace   = true
+authors.workspace      = true
+
+[features]
+default = ["utoipa"]
+utoipa  = ["dep:utoipa"]
+
+[dependencies]
+cadra-core = { workspace = true }
+cadra-id   = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+utoipa     = { workspace = true, optional = true }
