@@ -57,29 +57,29 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 ## Phase 3 — cadra-macros (real derives)
 
 ### 3a. CadraResourceKind
-- [ ] `#[derive(CadraResourceKind)]` on enums
-- [ ] Per-variant `#[cadra(prefix = "...", object = "...")]`
-- [ ] Generate `impl ResourceKind` (`prefix`, `object`)
-- [ ] Generate `from_prefix(prefix: &str) -> Option<Self>`
-- [ ] Generate `ALL_RESOURCE_KINDS: &[Self]`
-- [ ] Compile-time prefix-uniqueness check (best-effort via const)
+- [x] `#[derive(CadraResourceKind)]` on enums
+- [x] Per-variant `#[cadra(prefix = "...", object = "...")]`
+- [x] Generate `impl ResourceKind` (`prefix`, `object`)
+- [x] Generate `from_prefix(prefix: &str) -> Option<Self>`
+- [x] Generate `ALL_RESOURCE_KINDS: &[Self]`
+- [x] Compile-time prefix-uniqueness check (best-effort via const)
 - [ ] trybuild compile-fail: duplicate prefix
 - [ ] trybuild compile-fail: missing attribute
 - [ ] insta snapshot of generated code
 
 ### 3b. CadraResource
-- [ ] `#[derive(CadraResource)]` on structs
-- [ ] Struct-level `#[cadra(object = "...", prefix = "...")]` or pull from a `ResourceKind`
-- [ ] Field attributes: `id`, `kind = "..."`, `filterable`, `sortable`, `expandable`, `includable`, `rename = "..."`, `column = "..."`, `relation = "..."`
-- [ ] Generate static `ResourceMetadata` (`pub const META: ResourceMetadata`)
-- [ ] Generate `impl ApiResource` (`OBJECT`, `PREFIX`, `metadata()`)
-- [ ] Reject struct without `#[cadra(id)]` field
+- [x] `#[derive(CadraResource)]` on structs
+- [x] Struct-level `#[cadra(object = "...", prefix = "...")]`
+- [x] Field attributes: `id`, `filterable`, `sortable`, `expandable`, `includable`, `rename = "..."`, `relation = "..."` (column deferred to seaorm phase)
+- [x] Generate static `ResourceMetadata`
+- [x] Generate `impl ApiResource` (`OBJECT`, `PREFIX`, `metadata()`)
+- [x] Reject struct without `#[cadra(id)]` field
 - [ ] trybuild compile-fail tests for invalid attribute combinations
 - [ ] insta snapshot tests
 
 ### 3c. Macros crate plumbing
-- [ ] Update `cadra-macros/Cargo.toml` (`syn`, `quote`, `proc-macro2`, `darling` if useful)
-- [ ] Replace stub `derive_cadra_resource` / `derive_cadra_resource_kind`
+- [x] Update `cadra-macros/Cargo.toml` (`syn`, `quote`, `proc-macro2`)
+- [x] Replace stub `derive_cadra_resource` / `derive_cadra_resource_kind`
 - [ ] Reexport from `cadra` facade behind `macros` feature
 
 ## Phase 4 — cadra-axum

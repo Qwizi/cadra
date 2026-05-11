@@ -291,9 +291,16 @@ dependencies = [
 name = "cadra-macros"
 version = "0.1.0"
 dependencies = [
+ "cadra-core",
+ "cadra-id",
+ "chrono",
  "proc-macro2",
  "quote",
+ "serde",
+ "serde_json",
  "syn",
+ "trybuild",
+ "uuid",
 ]
 
 [[package]]

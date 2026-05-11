@@ -15,3 +15,12 @@ proc-macro = true
 syn         = { workspace = true }
 quote       = { workspace = true }
 proc-macro2 = { workspace = true }
+
+[dev-dependencies]
+cadra-id   = { workspace = true }
+cadra-core = { workspace = true }
+trybuild   = { workspace = true }
+uuid       = { workspace = true }
+chrono     = { workspace = true }
+serde      = { workspace = true }
+serde_json = { workspace = true }
