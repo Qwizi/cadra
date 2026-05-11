@@ -13,7 +13,8 @@ use serde_json::Value;
 /// ```json
 /// {"object": "error", "code": "invalid_query", "message": "...", "details": null}
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, thiserror::Error)]
+#[error("{message}")]
 pub struct ApiError {
     /// Always `"error"`.
     pub object: &'static str,

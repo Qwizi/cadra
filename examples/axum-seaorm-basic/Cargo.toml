@@ -5,6 +5,30 @@ edition = "2021"
 publish = false
 
 [dependencies]
-cadra = { path = "../../crates/cadra" }
-axum  = { workspace = true }
-tokio = { workspace = true }
+cadra              = { path = "../../crates/cadra", features = ["axum", "macros", "openapi", "seaorm"] }
+cadra-core         = { workspace = true }
+cadra-id           = { workspace = true }
+cadra-macros       = { workspace = true }
+cadra-seaorm       = { workspace = true }
+cadra-openapi      = { workspace = true }
+axum               = { workspace = true }
+tokio              = { workspace = true }
+tower              = { workspace = true }
+tower-http         = { workspace = true }
+sea-orm            = { workspace = true }
+sea-orm-migration  = { workspace = true }
+sea-query          = { workspace = true }
+serde              = { workspace = true }
+serde_json         = { workspace = true }
+serde_urlencoded   = { workspace = true }
+uuid               = { workspace = true }
+chrono             = { workspace = true }
+tracing            = { workspace = true }
+tracing-subscriber = { workspace = true }
+thiserror          = { workspace = true }
+async-trait        = { workspace = true }
+
+[dev-dependencies]
+http           = { workspace = true }
+http-body-util = { workspace = true }
+tower          = { workspace = true, features = ["util"] }

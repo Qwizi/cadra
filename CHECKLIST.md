@@ -212,43 +212,43 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 ## Phase 8 — example app (end-to-end MVP demo)
 
 ### 8a. Domain
-- [ ] `entity/user.rs` SeaORM entity (id Uuid, email, status, created_at, organization_id)
-- [ ] `entity/organization.rs` SeaORM entity (id Uuid, name)
-- [ ] `migration/m_20260101_init.rs` create_tables for both
+- [x] entity/user.rs SeaORM entity (id Uuid, email, status, created_at, organization_id)
+- [x] entity/organization.rs SeaORM entity
+- [x] migration/m_20260101_init.rs creates both tables
 
 ### 8b. Resources
-- [ ] `kind.rs`: `AppResourceKind` enum + `#[derive(CadraResourceKind)]`
-- [ ] `resource/user.rs`: `UserResource` + `#[derive(CadraResource)]`
-- [ ] `resource/organization.rs`: same
+- [x] kind.rs: AppResourceKind via CadraResourceKind, plus UserKind / OrgKind unit structs
+- [x] resource/user.rs UserResource via CadraResource + CadraEntity impl
+- [x] resource/organization.rs same
 
 ### 8c. Plumbing
-- [ ] `state.rs`: `AppState { db: DatabaseConnection }`
-- [ ] `db.rs`: connect + migrate
-- [ ] `error.rs`: `AppError` wrapping cadra `ApiError`
+- [x] state.rs: AppState { db: DatabaseConnection }
+- [x] db.rs: connect + migrate (sea-orm-migration)
+- [x] error.rs: AppError + IntoResponse via cadra::axum::ApiError
 
 ### 8d. Handlers
-- [ ] `api/users.rs::list` — `CadraQuery<UserResource>` + SeaORM
-- [ ] `api/users.rs::get_one` — `PublicIdPath<UserKind>`
-- [ ] `api/organizations.rs::list`, `get_one`
-- [ ] Health + readiness endpoints
+- [x] api/users.rs::list — CadraQuery<UserResource> + SeaORM
+- [x] api/users.rs::get_one — PublicIdPath<UserKind>
+- [x] api/organizations.rs list + get_one
+- [x] Health + readiness endpoints
 
 ### 8e. OpenAPI
-- [ ] Generate spec via `cadra-openapi` once at startup
-- [ ] Mount at `/openapi.json`
+- [x] Generate spec via cadra-openapi at startup
+- [x] Mount at /openapi.json
 
 ### 8f. Optional versioning demo
-- [ ] One `VersionChange` (e.g. rename email → user_email at 2026-01-01)
-- [ ] `CadraVersionedQuery<UserResource>` in users handler
-- [ ] OpenAPI per-version test
+- [ ] Optional versioning demo (deferred to follow-up PR)
+- [ ] CadraVersionedQuery<UserResource> in users handler (deferred)
+- [ ] OpenAPI per-version test (deferred)
 
 ### 8g. End-to-end tests
-- [ ] `email[eq]=a@b.com` returns user
-- [ ] `status[in]=active,pending` filters multi-value
-- [ ] `sort=-created_at&limit=2` paginates
-- [ ] `starting_after=<cursor>` next page
-- [ ] `expand[]=organization` swaps ID for embedded object
-- [ ] `fields[users]=id,email` sparse fieldset
-- [ ] `/users/<unknown>` returns 404 with stable error shape
+- [x] email[eq]=a.com returns user
+- [x] status[in]=active,pending filters multi-value
+- [x] sort=-created_at&limit=2 paginates
+- [ ] starting_after=<cursor> next page (deferred — needs next_cursor builder)
+- [ ] expand[]=organization swaps ID for embedded object (deferred)
+- [ ] fields[users]=id,email sparse fieldset (deferred)
+- [x] /users/<wrong-kind-id> returns 404 with stable error shape
 
 ## Phase 9 — release
 
