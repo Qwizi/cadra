@@ -128,27 +128,27 @@ Vendored `cadwyn-*` crates absorbed into `cadra-cadwyn` then deleted in Phase 7.
 ## Phase 6 — cadra-openapi (UNIFIED — only OpenAPI in workspace)
 
 ### 6a. Backend abstraction
-- [ ] `OpenApiBackend` trait
-- [ ] `utoipa_backend` (feature `utoipa`) impl
+- [x] `OpenApiBackend` trait (MVP only utoipa via JSON Value)
+- [x] JSON Value emission consumed by utoipa or any spec consumer
 
 ### 6b. Parameters
-- [ ] `parameters_for(meta)` emits:
-  - [ ] `limit` (integer, default 20, max 100)
-  - [ ] `starting_after`, `ending_before` (strings)
-  - [ ] `sort` (string, comma-separated)
-  - [ ] `expand[]`, `include[]` (string arrays)
-  - [ ] `fields[<resource>]` (string)
-  - [ ] One Parameter per filterable field × supported op (e.g. `email[eq]`, `created_at[gte]`)
+- [x] `parameter_specs(meta)` emits:
+  - [x] `limit` (integer, default 20, max 100)
+  - [x] `starting_after`, `ending_before` (strings)
+  - [x] `sort` (string, comma-separated)
+  - [x] `expand[]`, `include[]` (string arrays)
+  - [x] `fields[<resource>]` (string)
+  - [x] One Parameter per filterable field × supported op
 
 ### 6c. Schemas
-- [ ] Public-ID format schema (regex `^[a-z]+_[0-9A-Za-z]{22}$`)
-- [ ] Single envelope schema
-- [ ] List envelope schema (`object`, `data`, `has_more`, `next_cursor`)
-- [ ] Error envelope schema
-- [ ] Enum field values exposed as `enum: [...]`
+- [x] Public-ID format schema (regex)
+- [x] Single envelope schema
+- [x] List envelope schema
+- [x] Error envelope schema
+- [x] Enum field values exposed as `enum: [...]`
 
 ### 6d. Axum route
-- [ ] `routes::<S>()` mounting `/openapi.json`
+- [x] `routes::<S>()` mounting `/openapi.json`
 - [ ] Snapshot tests for generated spec
 
 ### 6e. Per-version support (gated)

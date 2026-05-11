@@ -332,6 +332,7 @@ dependencies = [
 name = "cadra-openapi"
 version = "0.1.0"
 dependencies = [
+ "axum",
  "cadra-core",
  "cadra-id",
  "serde",

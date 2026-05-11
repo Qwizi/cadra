@@ -9,8 +9,9 @@ repository.workspace   = true
 authors.workspace      = true
 
 [features]
-default = ["utoipa"]
+default = ["utoipa", "axum"]
 utoipa  = ["dep:utoipa"]
+axum    = ["dep:axum"]
 
 [dependencies]
 cadra-core = { workspace = true }
@@ -18,3 +19,4 @@ cadra-id   = { workspace = true }
 serde      = { workspace = true }
 serde_json = { workspace = true }
 utoipa     = { workspace = true, optional = true }
+axum       = { workspace = true, optional = true }
