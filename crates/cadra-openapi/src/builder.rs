@@ -1,22 +1,27 @@
-//! Auto-build the full OpenAPI document from a list of registered resources.
-//!
-//! Instead of stitching `parameter_specs` + `schema_specs` by hand, callers do:
+//! Auto-build the full OpenAPI document from a list of registered resources,
+//! and optionally mount it as an axum sub-router in one call.
 //!
 //! ```ignore
 //! use cadra_openapi::SpecBuilder;
 //!
-//! let spec = SpecBuilder::new("my-api", "0.1.0")
+//! // No cadwyn:
+//! let openapi = SpecBuilder::new("my-api", "0.1.0")
 //!     .resource("/users", UserResource::metadata())
-//!     .resource("/organizations", OrganizationResource::metadata())
-//!     .build();
+//!     .into_router::<AppState>();
+//!
+//! // With cadwyn — just chain `.versioned(bundle)`. Same final call:
+//! let openapi = SpecBuilder::new("my-api", "0.1.0")
+//!     .resource("/users", UserResource::metadata())
+//!     .versioned(bundle.clone())
+//!     .into_router::<AppState>();
 //! ```
 //!
 //! The builder emits:
 //! - One `GET <path>` operation per resource with all filter/sort/pagination params.
 //! - Shared schema components (`PublicId`, per-resource envelope + list, `ApiError`).
-//!
-//! Combine with [`crate::route::routes`] (or [`crate::route::routes_versioned`] when
-//! the `versioning` feature is on) to serve at `/openapi.json` without further work.
+//! - With `.versioned(bundle)`: a single `GET /openapi.json?v=YYYY-MM-DD` endpoint
+//!   that backward-migrates the HEAD spec per cadwyn version.
+//! - Without `.versioned(...)`: a plain `GET /openapi.json` serving the HEAD spec.
 
 use cadra_core::ResourceMetadata;
 use serde_json::{json, Map, Value};
@@ -30,12 +35,30 @@ pub struct SpecBuilder {
     version: String,
     description: Option<String>,
     resources: Vec<(String, &'static ResourceMetadata)>,
+    #[cfg(feature = "versioning")]
+    bundle: Option<std::sync::Arc<cadra_cadwyn::VersionBundle>>,
 }
 
 impl SpecBuilder {
     /// Begin building a spec with the supplied API title + version.
     pub fn new(title: impl Into<String>, version: impl Into<String>) -> Self {
-        Self { title: title.into(), version: version.into(), description: None, resources: Vec::new() }
+        Self {
+            title: title.into(),
+            version: version.into(),
+            description: None,
+            resources: Vec::new(),
+            #[cfg(feature = "versioning")]
+            bundle: None,
+        }
+    }
+
+    /// Attach a cadwyn [`cadra_cadwyn::VersionBundle`]. Only available with the
+    /// `versioning` feature. When set, [`Self::into_router`] mounts a per-version
+    /// `GET /openapi.json?v=YYYY-MM-DD` endpoint.
+    #[cfg(feature = "versioning")]
+    pub fn versioned(mut self, bundle: std::sync::Arc<cadra_cadwyn::VersionBundle>) -> Self {
+        self.bundle = Some(bundle);
+        self
     }
 
     /// Set the `info.description` field.
@@ -129,6 +152,31 @@ impl SpecBuilder {
             "paths": Value::Object(paths),
             "components": { "schemas": Value::Object(schemas) },
         })
+    }
+
+    /// Mount the spec as an axum sub-router at `GET /openapi.json`.
+    ///
+    /// When a [`cadra_cadwyn::VersionBundle`] was attached via [`Self::versioned`],
+    /// the endpoint accepts `?v=YYYY-MM-DD` to fetch per-version specs (HEAD when
+    /// the query param is omitted). Otherwise the HEAD spec is served directly.
+    ///
+    /// Consumers never need to pick between two route helpers — the cadwyn / no-cadwyn
+    /// branches converge here.
+    #[cfg(feature = "axum")]
+    pub fn into_router<S>(self) -> ::axum::Router<S>
+    where
+        S: Clone + Send + Sync + 'static,
+    {
+        #[cfg(feature = "versioning")]
+        let bundle = self.bundle.clone();
+        let spec = self.build();
+        #[cfg(feature = "versioning")]
+        {
+            if let Some(b) = bundle {
+                return crate::route::routes_versioned::<S>(spec, b);
+            }
+        }
+        crate::route::routes::<S>(spec)
     }
 }
 

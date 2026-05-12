@@ -32,13 +32,6 @@ async fn main() {
     let state = AppState::new(db);
     let bundle = versions::build_bundle();
 
-    // Auto-generated OpenAPI: register resources, get full spec back.
-    let spec = SpecBuilder::new("axum-seaorm-basic", "0.0.1")
-        .description("Example Cadra app — users + organizations, with API versioning.")
-        .resource("/users", crate::resource::user::UserResource::metadata())
-        .resource("/organizations", crate::resource::organization::OrganizationResource::metadata())
-        .build();
-
     let api_router = axum::Router::new()
         .route("/users", get(api::users::list))
         .route("/users/{id}", get(api::users::get_one))
@@ -50,9 +43,15 @@ async fn main() {
         .route("/health", get(api::health::liveness))
         .route("/ready", get(api::health::readiness));
 
-    // `GET /openapi.json` — HEAD spec.
-    // `GET /openapi.json?v=2026-01-01` — version-shifted spec.
-    let openapi = cadra_openapi::route::routes_versioned::<AppState>(spec, bundle);
+    // One call covers both modes:
+    //   • without `.versioned(...)`: serves a static `GET /openapi.json`
+    //   • with `.versioned(bundle)`: serves `GET /openapi.json?v=YYYY-MM-DD`
+    let openapi = SpecBuilder::new("axum-seaorm-basic", "0.0.1")
+        .description("Example Cadra app — users + organizations, with API versioning.")
+        .resource("/users", crate::resource::user::UserResource::metadata())
+        .resource("/organizations", crate::resource::organization::OrganizationResource::metadata())
+        .versioned(bundle)
+        .into_router::<AppState>();
 
     let app = api_router.merge(ops).merge(openapi).with_state(state);
 
