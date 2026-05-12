@@ -708,6 +708,7 @@ dependencies = [
  "async-trait",
  "axum",
  "cadra",
+ "cadra-cadwyn",
  "cadra-core",
  "cadra-id",
  "cadra-macros",

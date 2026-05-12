@@ -86,13 +86,19 @@ where
                     }
                 };
 
-                let mut value: Value = if bytes.is_empty() {
-                    Value::Null
-                } else {
-                    match serde_json::from_slice(&bytes) {
-                        Ok(v) => v,
-                        Err(e) => return Ok(render(CadwynError::from(e))),
-                    }
+                if bytes.is_empty() {
+                    // No request body to migrate (e.g. GET/HEAD/DELETE): pass through and
+                    // jump straight to response migration.
+                    let upstream = inner
+                        .call(Request::from_parts(parts, Body::empty()))
+                        .await?;
+                    return migrate_response(upstream, bundle.as_ref(), &version, config.as_ref())
+                        .await;
+                }
+
+                let mut value: Value = match serde_json::from_slice(&bytes) {
+                    Ok(v) => v,
+                    Err(e) => return Ok(render(CadwynError::from(e))),
                 };
 
                 let mut headers = parts.headers.clone();

@@ -1,7 +1,3 @@
-//! End-to-end demo: cadra + cadra-axum + cadra-seaorm + cadra-openapi against SQLite.
-//!
-//! Run: `RUST_LOG=info cargo run -p example-axum-seaorm-basic`
-
 #![warn(rust_2018_idioms)]
 
 mod api;
@@ -12,8 +8,10 @@ mod kind;
 mod migration;
 mod resource;
 mod state;
+mod versions;
 
 use axum::routing::get;
+use cadra::versioning::CadwynLayer;
 use cadra_openapi::{parameter_specs, schemas::schema_specs};
 use serde_json::json;
 
@@ -33,12 +31,14 @@ async fn main() {
 
     let state = AppState::new(db);
     let spec = build_openapi_spec();
+    let bundle = versions::build_bundle();
 
     let api_router = axum::Router::new()
         .route("/users", get(api::users::list))
         .route("/users/{id}", get(api::users::get_one))
         .route("/organizations", get(api::organizations::list))
-        .route("/organizations/{id}", get(api::organizations::get_one));
+        .route("/organizations/{id}", get(api::organizations::get_one))
+        .layer(CadwynLayer::new(bundle));
 
     let ops = axum::Router::new()
         .route("/health", get(api::health::liveness))

@@ -149,3 +149,52 @@ async fn unknown_filter_field_returns_400() {
     let body = body_json(resp.into_body()).await;
     assert_eq!(body["object"], "error");
 }
+
+#[path = "../src/versions.rs"]
+mod versions;
+
+async fn make_versioned_app() -> (axum::Router, AppState) {
+    let (router, state) = make_app().await;
+    let versioned = router.layer(cadra::versioning::CadwynLayer::new(versions::build_bundle()));
+    (versioned, state)
+}
+
+#[tokio::test]
+async fn versioned_response_strips_status_for_old_client() {
+    let (app, _) = make_versioned_app().await;
+    let wire = encode(kind::UserKind, Uuid::from_u128(1));
+    let req = Request::builder()
+        .uri(format!("/users/{wire}"))
+        .header("API-Version", "2026-01-01")
+        .body(Body::empty())
+        .unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body = body_json(resp.into_body()).await;
+    assert_eq!(body["email"], "a@b.com");
+    assert!(body.get("status").is_none(), "status field should be migrated away for old API version");
+}
+
+#[tokio::test]
+async fn versioned_response_keeps_status_at_head() {
+    let (app, _) = make_versioned_app().await;
+    let wire = encode(kind::UserKind, Uuid::from_u128(1));
+    let req = Request::builder()
+        .uri(format!("/users/{wire}"))
+        .header("API-Version", "2026-05-01")
+        .body(Body::empty())
+        .unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    let body = body_json(resp.into_body()).await;
+    assert_eq!(body["status"], "active");
+}
+
+#[tokio::test]
+async fn versioned_response_no_header_defaults_to_head() {
+    let (app, _) = make_versioned_app().await;
+    let wire = encode(kind::UserKind, Uuid::from_u128(1));
+    let req = Request::builder().uri(format!("/users/{wire}")).body(Body::empty()).unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    let body = body_json(resp.into_body()).await;
+    assert_eq!(body["status"], "active");
+}

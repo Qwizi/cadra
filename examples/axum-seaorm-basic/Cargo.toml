@@ -5,12 +5,13 @@ edition = "2021"
 publish = false
 
 [dependencies]
-cadra              = { path = "../../crates/cadra", features = ["axum", "macros", "openapi", "seaorm"] }
+cadra              = { path = "../../crates/cadra", features = ["axum", "macros", "openapi", "seaorm", "versioning"] }
 cadra-core         = { workspace = true }
 cadra-id           = { workspace = true }
 cadra-macros       = { workspace = true }
 cadra-seaorm       = { workspace = true }
 cadra-openapi      = { workspace = true }
+cadra-cadwyn       = { workspace = true }
 axum               = { workspace = true }
 tokio              = { workspace = true }
 tower              = { workspace = true }
