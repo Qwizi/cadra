@@ -144,7 +144,7 @@ jobs:
     needs: release
 
     env:
-      CRATES_IO_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
 
     steps:
       - uses: actions/checkout@v4
@@ -162,7 +162,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ -z "${CRATES_IO_TOKEN:-}" ]]; then
+          if [[ -z "${CARGO_REGISTRY_TOKEN:-}" ]]; then
             echo "CRATES_IO_TOKEN secret is required" >&2
             exit 1
           fi
@@ -186,12 +186,83 @@ jobs:
             [[ "${status}" == "200" ]]
           }
 
+          retry_after_seconds() {
+            local log_file="$1"
+            local retry_at=""
+            local retry_epoch=""
+            local now_epoch=""
+            local wait_seconds="${CARGO_PUBLISH_RATE_LIMIT_SLEEP_SECONDS:-900}"
+
+            if ! [[ "${wait_seconds}" =~ ^[0-9]+$ ]]; then
+              wait_seconds=900
+            fi
+
+            retry_at="$(sed -nE 's/.*Please try again after (.*) and see .*/\1/p' "${log_file}" | tail -n 1)"
+            if [[ -n "${retry_at}" ]]; then
+              retry_epoch="$(date -u -d "${retry_at}" +%s 2>/dev/null || true)"
+              if [[ -n "${retry_epoch}" ]]; then
+                now_epoch="$(date -u +%s)"
+                if (( retry_epoch > now_epoch )); then
+                  wait_seconds=$((retry_epoch - now_epoch + 30))
+                fi
+              fi
+            fi
+
+            if (( wait_seconds < 60 )); then
+              wait_seconds=60
+            fi
+
+            printf '%s\n' "${wait_seconds}"
+          }
+
+          publish_crate() {
+            local crate="$1"
+            local max_attempts="${CARGO_PUBLISH_MAX_ATTEMPTS:-6}"
+            local attempt=1
+
+            if ! [[ "${max_attempts}" =~ ^[0-9]+$ ]] || (( max_attempts < 1 )); then
+              max_attempts=6
+            fi
+
+            while (( attempt <= max_attempts )); do
+              local log_file
+              log_file="$(mktemp)"
+
+              echo "Publishing ${crate} ${VERSION} (attempt ${attempt}/${max_attempts})"
+              if cargo publish -p "${crate}" --locked 2>&1 | tee "${log_file}"; then
+                rm -f "${log_file}"
+                return 0
+              else
+                local status=$?
+              fi
+
+              if crate_is_published "${crate}"; then
+                echo "${crate} ${VERSION} is available after cargo publish exited with ${status}; continuing"
+                rm -f "${log_file}"
+                return 0
+              fi
+
+              if grep -q "Too Many Requests" "${log_file}" && (( attempt < max_attempts )); then
+                local wait_seconds
+                wait_seconds="$(retry_after_seconds "${log_file}")"
+                echo "crates.io rate limited ${crate}; waiting ${wait_seconds}s before retrying"
+                rm -f "${log_file}"
+                sleep "${wait_seconds}"
+                attempt=$((attempt + 1))
+                continue
+              fi
+
+              rm -f "${log_file}"
+              return "${status}"
+            done
+          }
+
           for crate in "${CRATES[@]}"; do
             if crate_is_published "${crate}"; then
               echo "${crate} ${VERSION} is already published; skipping"
               continue
             fi
 
-            cargo publish -p "${crate}" --locked --token "${CRATES_IO_TOKEN}"
+            publish_crate "${crate}"
             sleep 35
           done
