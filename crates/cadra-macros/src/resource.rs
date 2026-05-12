@@ -15,7 +15,7 @@ pub fn expand(input: TokenStream) -> syn::Result<TokenStream> {
         ));
     };
 
-    let StructAttrs { object, prefix, name } = parse_struct_attrs(&input)?;
+    let StructAttrs { object, prefix, name, path } = parse_struct_attrs(&input)?;
 
     let mut id_field: Option<String> = None;
     let mut field_entries: Vec<TokenStream> = Vec::with_capacity(named.named.len());
@@ -61,6 +61,18 @@ pub fn expand(input: TokenStream) -> syn::Result<TokenStream> {
     let name_str = name.unwrap_or_else(|| struct_name.to_string().to_lowercase());
     let field_count = field_entries.len();
 
+    let registration = match path.as_deref() {
+        Some(p) => quote! {
+            ::cadra_core::inventory::submit! {
+                ::cadra_core::RegisteredResource {
+                    path: #p,
+                    meta: & #meta_const,
+                }
+            }
+        },
+        None => quote! {},
+    };
+
     Ok(quote! {
         #[allow(non_upper_case_globals)]
         const #fields_const: &[::cadra_core::ResourceField; #field_count] = &[
@@ -83,6 +95,8 @@ pub fn expand(input: TokenStream) -> syn::Result<TokenStream> {
                 & #meta_const
             }
         }
+
+        #registration
     })
 }
 
@@ -90,12 +104,14 @@ struct StructAttrs {
     object: String,
     prefix: String,
     name: Option<String>,
+    path: Option<String>,
 }
 
 fn parse_struct_attrs(input: &DeriveInput) -> syn::Result<StructAttrs> {
     let mut object: Option<String> = None;
     let mut prefix: Option<String> = None;
     let mut name: Option<String> = None;
+    let mut path: Option<String> = None;
 
     for attr in &input.attrs {
         if !attr.path().is_ident("cadra") {
@@ -108,8 +124,10 @@ fn parse_struct_attrs(input: &DeriveInput) -> syn::Result<StructAttrs> {
                 prefix = Some(meta.value()?.parse::<LitStr>()?.value());
             } else if meta.path.is_ident("name") {
                 name = Some(meta.value()?.parse::<LitStr>()?.value());
+            } else if meta.path.is_ident("path") {
+                path = Some(meta.value()?.parse::<LitStr>()?.value());
             } else {
-                return Err(meta.error("expected `object`, `prefix`, or `name`"));
+                return Err(meta.error("expected `object`, `prefix`, `name`, or `path`"));
             }
             Ok(())
         })?;
@@ -123,7 +141,7 @@ fn parse_struct_attrs(input: &DeriveInput) -> syn::Result<StructAttrs> {
     if prefix.contains('_') {
         return Err(syn::Error::new_spanned(input, "prefix must not contain '_'"));
     }
-    Ok(StructAttrs { object, prefix, name })
+    Ok(StructAttrs { object, prefix, name, path })
 }
 
 #[derive(Default)]

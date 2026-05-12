@@ -6,7 +6,7 @@ use serde::Serialize;
 use crate::entity::organization as org_entity;
 
 #[derive(Serialize, CadraResource)]
-#[cadra(object = "organization", prefix = "org", name = "organization")]
+#[cadra(object = "organization", prefix = "org", name = "organization", path = "/organizations")]
 pub struct OrganizationResource {
     #[cadra(id)]
     pub id: PublicId,

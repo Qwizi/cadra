@@ -52,6 +52,20 @@ impl SpecBuilder {
         }
     }
 
+    /// Build a spec pre-populated with every resource registered through
+    /// `#[derive(CadraResource)]` + `#[cadra(path = "...")]`.
+    ///
+    /// Identical to calling [`Self::new`] then `.resource(path, meta)` for each
+    /// registered entry — no manual list needed. Order is unspecified, so don't
+    /// rely on insertion order in the resulting spec.
+    pub fn auto(title: impl Into<String>, version: impl Into<String>) -> Self {
+        let mut s = Self::new(title, version);
+        for r in cadra_core::registered() {
+            s.resources.push((r.path.to_owned(), r.meta));
+        }
+        s
+    }
+
     /// Attach a cadwyn [`cadra_cadwyn::VersionBundle`]. Only available with the
     /// `versioning` feature. When set, [`Self::into_router`] mounts a per-version
     /// `GET /openapi.json?v=YYYY-MM-DD` endpoint.

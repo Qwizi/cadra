@@ -200,12 +200,9 @@ async fn versioned_response_no_header_defaults_to_head() {
 }
 
 async fn make_openapi_app() -> axum::Router {
-    use cadra::ApiResource as _;
     let (_, _state) = make_app().await;
     let bundle = versions::build_bundle();
-    cadra_openapi::SpecBuilder::new("test", "0.0.1")
-        .resource("/users", resource::user::UserResource::metadata())
-        .resource("/organizations", resource::organization::OrganizationResource::metadata())
+    cadra_openapi::SpecBuilder::auto("test", "0.0.1")
         .versioned(bundle)
         .into_router::<()>()
 }
@@ -257,9 +254,7 @@ async fn openapi_malformed_version_returns_400() {
 
 #[tokio::test]
 async fn openapi_without_cadwyn_still_works() {
-    use cadra::ApiResource as _;
-    let app: axum::Router = cadra_openapi::SpecBuilder::new("plain", "0.0.1")
-        .resource("/users", resource::user::UserResource::metadata())
+    let app: axum::Router = cadra_openapi::SpecBuilder::auto("plain", "0.0.1")
         .into_router::<()>();
     let req = Request::builder().uri("/openapi.json").body(Body::empty()).unwrap();
     let resp = app.oneshot(req).await.unwrap();

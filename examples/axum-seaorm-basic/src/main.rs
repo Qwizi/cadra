@@ -12,7 +12,6 @@ mod versions;
 
 use axum::routing::get;
 use cadra::versioning::CadwynLayer;
-use cadra::ApiResource;
 use cadra_openapi::SpecBuilder;
 
 use crate::state::AppState;
@@ -43,13 +42,10 @@ async fn main() {
         .route("/health", get(api::health::liveness))
         .route("/ready", get(api::health::readiness));
 
-    // One call covers both modes:
-    //   • without `.versioned(...)`: serves a static `GET /openapi.json`
-    //   • with `.versioned(bundle)`: serves `GET /openapi.json?v=YYYY-MM-DD`
-    let openapi = SpecBuilder::new("axum-seaorm-basic", "0.0.1")
+    // Resources auto-registered by `#[derive(CadraResource)]` + `#[cadra(path = ...)]`.
+    // `.auto(...)` picks them all up — no per-resource wiring here.
+    let openapi = SpecBuilder::auto("axum-seaorm-basic", "0.0.1")
         .description("Example Cadra app — users + organizations, with API versioning.")
-        .resource("/users", crate::resource::user::UserResource::metadata())
-        .resource("/organizations", crate::resource::organization::OrganizationResource::metadata())
         .versioned(bundle)
         .into_router::<AppState>();
 

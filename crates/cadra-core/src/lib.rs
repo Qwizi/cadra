@@ -22,6 +22,7 @@ pub mod include;
 pub mod metadata;
 pub mod pagination;
 pub mod query;
+pub mod registry;
 pub mod sort;
 pub mod value;
 
@@ -33,5 +34,10 @@ pub use include::{ExpandPath, FieldSet, IncludePath};
 pub use metadata::{FieldType, RelationMetadata, ResourceField, ResourceMetadata};
 pub use pagination::{CursorPage, CursorPageRequest, DEFAULT_LIMIT, MAX_LIMIT};
 pub use query::{parser::parse as parse_query, QueryAst, ValidQueryAst};
+pub use registry::{registered, RegisteredResource};
 pub use sort::{SortDir, SortExpr};
 pub use value::ScalarValue;
+
+/// Re-export so derive macros can write `::cadra_core::inventory::submit!` without
+/// forcing downstream crates to depend on `inventory` directly.
+pub use inventory;

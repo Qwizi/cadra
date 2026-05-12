@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::entity::user as user_entity;
 
 #[derive(Serialize, CadraResource)]
-#[cadra(object = "user", prefix = "usr", name = "user")]
+#[cadra(object = "user", prefix = "usr", name = "user", path = "/users")]
 pub struct UserResource {
     #[cadra(id)]
     pub id: PublicId,
