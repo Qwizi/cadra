@@ -1,0 +1,197 @@
+name: Release and Publish crates.io
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - crates/**
+      - Cargo.toml
+      - Cargo.lock
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Set CalVer and create GitHub release
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Compute and set CalVer in workspace manifests
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git fetch --tags --force
+
+          OLD_VERSION="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -1)"
+          YEAR="$(date -u +%Y)"
+          MONTH="$((10#$(date -u +%m)))"
+          DAY="$(printf '%02d' $((10#$(date -u +%d))))"
+          # SemVer-compatible CalVer: YYYY.MDD.BUILD (no leading zeros)
+          CALVER_PREFIX="${YEAR}.${MONTH}${DAY}"
+
+          NEXT_BUILD=1
+          while read -r TAG_LINE; do
+            BUILD="${TAG_LINE#v${CALVER_PREFIX}.}"
+            if [[ "${BUILD}" =~ ^[0-9]+$ ]] && (( BUILD >= NEXT_BUILD )); then
+              NEXT_BUILD=$((BUILD + 1))
+            fi
+          done < <(git tag --list "v${CALVER_PREFIX}.*")
+
+          NEW_VERSION="${CALVER_PREFIX}.${NEXT_BUILD}"
+          INTERNAL_CRATES=(
+            cadra-id
+            cadra-core
+            cadra-macros
+            cadra-seaorm
+            cadra-axum
+            cadra-openapi
+            cadra-cadwyn
+          )
+
+          sed -i -E "0,/^[[:space:]]*version[[:space:]]*=/s|^[[:space:]]*version[[:space:]]*=.*$|version      = \"${NEW_VERSION}\"|" Cargo.toml
+          for crate in "${INTERNAL_CRATES[@]}"; do
+            sed -i -E "s|^(${crate}[[:space:]]*=[[:space:]]*\{[[:space:]]*version[[:space:]]*=[[:space:]]*)\"[^\"]+\"|\1\"${NEW_VERSION}\"|" Cargo.toml
+          done
+
+          UPDATED_VERSION="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -1)"
+          if [[ "${UPDATED_VERSION}" != "${NEW_VERSION}" ]]; then
+            echo "expected workspace version ${NEW_VERSION}, found ${UPDATED_VERSION}" >&2
+            exit 1
+          fi
+
+          for crate in "${INTERNAL_CRATES[@]}"; do
+            if ! grep -Eq "^${crate}[[:space:]]*=[[:space:]]*\{[[:space:]]*version[[:space:]]*=[[:space:]]*\"${NEW_VERSION}\"" Cargo.toml; then
+              echo "dependency ${crate} was not updated to ${NEW_VERSION}" >&2
+              exit 1
+            fi
+          done
+
+          cargo generate-lockfile
+          cargo metadata --format-version 1 --no-deps >/dev/null
+
+          TAG="v${NEW_VERSION}"
+
+          echo "old_version=${OLD_VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "version=${NEW_VERSION}"     >> "${GITHUB_OUTPUT}"
+          echo "tag=${TAG}"                 >> "${GITHUB_OUTPUT}"
+
+      - name: Test workspace
+        run: cargo test --workspace --all-features --locked
+
+      - name: Commit version bump and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add Cargo.toml Cargo.lock
+          if git diff --cached --quiet; then
+            echo "No version changes detected"
+          else
+            git commit -m "release: bump version to ${{ steps.version.outputs.tag }} [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
+
+          if git rev-parse "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Tag ${{ steps.version.outputs.tag }} already exists"
+          else
+            git tag "${{ steps.version.outputs.tag }}"
+            git push origin "${{ steps.version.outputs.tag }}"
+          fi
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.version.outputs.tag }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    name: Build and publish to crates.io
+    runs-on: ubuntu-latest
+    needs: release
+
+    env:
+      CRATES_IO_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Publish crates
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${CRATES_IO_TOKEN:-}" ]]; then
+            echo "CRATES_IO_TOKEN secret is required" >&2
+            exit 1
+          fi
+
+          VERSION="${{ needs.release.outputs.version }}"
+          CRATES=(
+            cadra-id
+            cadra-core
+            cadra-macros
+            cadra-axum
+            cadra-seaorm
+            cadra-cadwyn
+            cadra-openapi
+            cadra
+          )
+
+          crate_is_published() {
+            local crate="$1"
+            local status
+            status="$(curl -sS -o /dev/null -w "%{http_code}" "https://crates.io/api/v1/crates/${crate}/${VERSION}")"
+            [[ "${status}" == "200" ]]
+          }
+
+          for crate in "${CRATES[@]}"; do
+            if crate_is_published "${crate}"; then
+              echo "${crate} ${VERSION} is already published; skipping"
+              continue
+            fi
+
+            cargo publish -p "${crate}" --locked --token "${CRATES_IO_TOKEN}"
+            sleep 35
+          done
