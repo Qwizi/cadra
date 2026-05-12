@@ -262,7 +262,7 @@ checksum = "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"
 
 [[package]]
 name = "cadra"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "cadra-axum",
  "cadra-cadwyn",
@@ -275,7 +275,7 @@ dependencies = [
 
 [[package]]
 name = "cadra-axum"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "cadra-cadwyn"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -319,7 +319,7 @@ dependencies = [
 
 [[package]]
 name = "cadra-core"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "base64",
  "cadra-id",
@@ -333,7 +333,7 @@ dependencies = [
 
 [[package]]
 name = "cadra-id"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -343,7 +343,7 @@ dependencies = [
 
 [[package]]
 name = "cadra-macros"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "cadra-core",
  "cadra-id",
@@ -359,7 +359,7 @@ dependencies = [
 
 [[package]]
 name = "cadra-openapi"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "axum",
  "cadra-cadwyn",
@@ -372,7 +372,7 @@ dependencies = [
 
 [[package]]
 name = "cadra-seaorm"
-version = "0.1.0"
+version = "2026.512.1"
 dependencies = [
  "async-trait",
  "cadra-core",
@@ -3362,9 +3362,9 @@ dependencies = [
 
 [[package]]
 name = "zerofrom"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69faa1f2a1ea75661980b013019ed6687ed0e83d069bc1114e2cc74c6c04c4df"
+checksum = "0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272"
 dependencies = [
  "zerofrom-derive",
 ]

@@ -14,7 +14,7 @@ members = [
 ]
 
 [workspace.package]
-version      = "0.1.0"
+version      = "2026.512.1"
 edition      = "2021"
 rust-version = "1.94"
 license      = "MIT OR Apache-2.0"
@@ -26,13 +26,13 @@ categories   = ["web-programming", "web-programming::http-server"]
 
 [workspace.dependencies]
 # cadra internal
-cadra-id      = { version = "0.1.0", path = "crates/cadra-id" }
-cadra-core    = { version = "0.1.0", path = "crates/cadra-core" }
-cadra-macros  = { version = "0.1.0", path = "crates/cadra-macros" }
-cadra-seaorm  = { version = "0.1.0", path = "crates/cadra-seaorm" }
-cadra-axum    = { version = "0.1.0", path = "crates/cadra-axum" }
-cadra-openapi = { version = "0.1.0", path = "crates/cadra-openapi" }
-cadra-cadwyn  = { version = "0.1.0", path = "crates/cadra-cadwyn" }
+cadra-id      = { version = "2026.512.1", path = "crates/cadra-id" }
+cadra-core    = { version = "2026.512.1", path = "crates/cadra-core" }
+cadra-macros  = { version = "2026.512.1", path = "crates/cadra-macros" }
+cadra-seaorm  = { version = "2026.512.1", path = "crates/cadra-seaorm" }
+cadra-axum    = { version = "2026.512.1", path = "crates/cadra-axum" }
+cadra-openapi = { version = "2026.512.1", path = "crates/cadra-openapi" }
+cadra-cadwyn  = { version = "2026.512.1", path = "crates/cadra-cadwyn" }
 
 # external — pinned to latest stable
 axum            = "0.8"
