@@ -10,7 +10,7 @@ cadra-core         = { workspace = true }
 cadra-id           = { workspace = true }
 cadra-macros       = { workspace = true }
 cadra-seaorm       = { workspace = true }
-cadra-openapi      = { workspace = true }
+cadra-openapi      = { workspace = true, features = ["versioning"] }
 cadra-cadwyn       = { workspace = true }
 axum               = { workspace = true }
 tokio              = { workspace = true }

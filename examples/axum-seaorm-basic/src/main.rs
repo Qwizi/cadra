@@ -12,8 +12,8 @@ mod versions;
 
 use axum::routing::get;
 use cadra::versioning::CadwynLayer;
-use cadra_openapi::{parameter_specs, schemas::schema_specs};
-use serde_json::json;
+use cadra::ApiResource;
+use cadra_openapi::SpecBuilder;
 
 use crate::state::AppState;
 
@@ -30,56 +30,33 @@ async fn main() {
     tracing::info!(%url, "database ready");
 
     let state = AppState::new(db);
-    let spec = build_openapi_spec();
     let bundle = versions::build_bundle();
+
+    // Auto-generated OpenAPI: register resources, get full spec back.
+    let spec = SpecBuilder::new("axum-seaorm-basic", "0.0.1")
+        .description("Example Cadra app — users + organizations, with API versioning.")
+        .resource("/users", crate::resource::user::UserResource::metadata())
+        .resource("/organizations", crate::resource::organization::OrganizationResource::metadata())
+        .build();
 
     let api_router = axum::Router::new()
         .route("/users", get(api::users::list))
         .route("/users/{id}", get(api::users::get_one))
         .route("/organizations", get(api::organizations::list))
         .route("/organizations/{id}", get(api::organizations::get_one))
-        .layer(CadwynLayer::new(bundle));
+        .layer(CadwynLayer::new(bundle.clone()));
 
     let ops = axum::Router::new()
         .route("/health", get(api::health::liveness))
         .route("/ready", get(api::health::readiness));
 
-    let openapi = cadra_openapi::route::routes::<AppState>(spec);
+    // `GET /openapi.json` — HEAD spec.
+    // `GET /openapi.json?v=2026-01-01` — version-shifted spec.
+    let openapi = cadra_openapi::route::routes_versioned::<AppState>(spec, bundle);
 
     let app = api_router.merge(ops).merge(openapi).with_state(state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.expect("bind");
     tracing::info!(addr = %listener.local_addr().unwrap(), "listening");
     axum::serve(listener, app).await.expect("serve");
-}
-
-fn build_openapi_spec() -> serde_json::Value {
-    use cadra::ApiResource;
-    let user_meta = crate::resource::user::UserResource::metadata();
-    let org_meta = crate::resource::organization::OrganizationResource::metadata();
-    let user_params: Vec<_> = parameter_specs(user_meta).into_iter().map(spec_to_json).collect();
-    let org_params: Vec<_> = parameter_specs(org_meta).into_iter().map(spec_to_json).collect();
-    let mut schemas = serde_json::Map::new();
-    for (n, s) in schema_specs(user_meta).into_iter().chain(schema_specs(org_meta).into_iter()) {
-        schemas.insert(n, s);
-    }
-    json!({
-        "openapi": "3.0.3",
-        "info": {"title": "axum-seaorm-basic", "version": "0.0.1"},
-        "paths": {
-            "/users":         {"get": {"parameters": user_params}},
-            "/organizations": {"get": {"parameters": org_params}},
-        },
-        "components": {"schemas": serde_json::Value::Object(schemas)},
-    })
-}
-
-fn spec_to_json(p: cadra_openapi::ParamSpec) -> serde_json::Value {
-    json!({
-        "name": p.name,
-        "in": "query",
-        "required": p.required,
-        "description": p.description,
-        "schema": p.schema,
-    })
 }

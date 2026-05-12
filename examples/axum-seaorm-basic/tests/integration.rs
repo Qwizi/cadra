@@ -198,3 +198,59 @@ async fn versioned_response_no_header_defaults_to_head() {
     let body = body_json(resp.into_body()).await;
     assert_eq!(body["status"], "active");
 }
+
+async fn make_openapi_app() -> axum::Router {
+    use cadra::ApiResource as _;
+    let (_, _state) = make_app().await;
+    let bundle = versions::build_bundle();
+    let spec = cadra_openapi::SpecBuilder::new("test", "0.0.1")
+        .resource("/users", resource::user::UserResource::metadata())
+        .resource("/organizations", resource::organization::OrganizationResource::metadata())
+        .build();
+    cadra_openapi::route::routes_versioned::<()>(spec, bundle)
+}
+
+#[tokio::test]
+async fn openapi_default_returns_head_spec() {
+    let app = make_openapi_app().await;
+    let req = Request::builder().uri("/openapi.json").body(Body::empty()).unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body = body_json(resp.into_body()).await;
+    assert_eq!(body["openapi"], "3.0.3");
+    assert!(body["paths"]["/users"]["get"]["parameters"].is_array());
+    assert!(body["paths"]["/users/{id}"]["get"].is_object());
+    assert!(body["components"]["schemas"]["UserEnvelope"].is_object());
+    assert!(body["components"]["schemas"]["OrganizationList"].is_object());
+}
+
+#[tokio::test]
+async fn openapi_known_version_returns_spec() {
+    let app = make_openapi_app().await;
+    let req = Request::builder().uri("/openapi.json?v=2026-01-01").body(Body::empty()).unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let body = body_json(resp.into_body()).await;
+    assert_eq!(body["openapi"], "3.0.3");
+}
+
+#[tokio::test]
+async fn openapi_unknown_version_returns_404() {
+    let app = make_openapi_app().await;
+    let req = Request::builder().uri("/openapi.json?v=1999-01-01").body(Body::empty()).unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+    let body = body_json(resp.into_body()).await;
+    assert_eq!(body["object"], "error");
+    assert_eq!(body["code"], "unknown_version");
+}
+
+#[tokio::test]
+async fn openapi_malformed_version_returns_400() {
+    let app = make_openapi_app().await;
+    let req = Request::builder().uri("/openapi.json?v=not-a-date").body(Body::empty()).unwrap();
+    let resp = app.oneshot(req).await.unwrap();
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    let body = body_json(resp.into_body()).await;
+    assert_eq!(body["code"], "invalid_version");
+}

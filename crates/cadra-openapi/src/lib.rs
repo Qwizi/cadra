@@ -10,6 +10,7 @@
 #![warn(rust_2018_idioms)]
 
 pub mod backend;
+pub mod builder;
 pub mod params;
 pub mod schemas;
 
@@ -20,5 +21,6 @@ pub mod versioning;
 pub mod route;
 
 pub use backend::OpenApiBackend;
+pub use builder::SpecBuilder;
 pub use params::parameter_specs;
 pub use schemas::{schema_specs, ParamLocation, ParamSpec};
